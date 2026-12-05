@@ -98,8 +98,12 @@
 
   <section class="hero" id="hero" aria-labelledby="heroTitle">
     <div class="hero-media" aria-hidden="true">
-      <img id="heroImg" src="img/hero-lg.webp" srcset="img/hero-sm.webp 760w, img/hero-lg.webp 1600w" sizes="100vw" alt="" fetchpriority="high">
+      <img id="heroImg" class="hero-slide is-on" src="img/hero-lg.webp" srcset="img/hero-sm.webp 760w, img/hero-lg.webp 1600w" sizes="100vw" alt="" fetchpriority="high">
+      <!-- Mais fotos de aviões: copie uma linha abaixo e troque os nomes dos arquivos (carregam depois da primeira) -->
+      <img class="hero-slide" data-src="img/decolagem-lg.webp" data-srcset="img/decolagem-sm.webp 760w, img/decolagem-lg.webp 1600w" sizes="100vw" alt="" style="object-position:58% 18%">
+      <img class="hero-slide" data-src="img/horizonte-lg.webp" data-srcset="img/horizonte-sm.webp 760w, img/horizonte-lg.webp 1600w" sizes="100vw" alt="" style="object-position:82% 45%">
     </div>
+    <div class="hero-dots" aria-hidden="true"></div>
     <div class="hero-shade" aria-hidden="true"></div>
     <div class="hero-in">
       <p class="kicker">Próximo Destino Viagens</p>
@@ -371,5 +375,6 @@
 <script src="js/window-scene.js?v=20261205d"></script>
 <script src="js/app.js?v=20261205d"></script>
 <script src="js/flight.js?v=20261205d"></script>
+<script src="js/hero-slides.js?v=20261205d"></script>
 </body>
 </html>
