@@ -99,10 +99,16 @@
     if (!c || (c.length > 3 && +c[3] < 0.5)) return null;
     return (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255 > 0.6;
   }
+  function invisible(el) {
+    if (getComputedStyle(el).visibility === "hidden") return true;
+    for (var o = 1; el && el !== document.body; el = el.parentElement) { o *= +getComputedStyle(el).opacity; if (o < 0.1) return true; }
+    return false;
+  }
   function toneAt(x, y) {
     var stack = document.elementsFromPoint(x, y);
     for (var i = 0; i < stack.length; i++) {
       if (!stack[i].closest("main,footer")) continue; // ignora cabeçalho, pista, cursor e camadas soltas
+      if (invisible(stack[i])) continue; // camadas invisíveis (ex.: paisagem da janela antes de aparecer)
       // primeiro fundo opaco e largo (≥ 1/4 da tela) a partir do ponto, subindo na árvore
       for (var m = stack[i]; m && m !== document.body; m = m.parentElement) {
         if (m.offsetWidth < window.innerWidth * 0.25) continue;
@@ -560,7 +566,19 @@
   $("#bpName").addEventListener("input", function () { if (lastSearch) renderPass(lastSearch, false); });
 
   // ---------- janela ----------
-  var win = window.PDWindow ? PDWindow.init({ band: $("#janela"), win: $("#win"), shade: $("#winShade"), full: $("#winFull"), fullImg: $("#winFullImg"), title: $("#winTitle") }) : null;
+  // destinos que passam pela janela (ordem, foto e cor da luz que entra na cabine)
+  var WIN_STOPS = [["rio-de-janeiro", "rio-02", "255,176,107"], ["paris", "paris-02", "255,160,180"], ["dubai", "dubai", "236,170,215"], ["lencois-maranhenses", "dunas-02", "190,236,255"], ["fernando-de-noronha", "ilha-tropical", "160,240,225"]];
+  var winStops = WIN_STOPS.map(function (w) {
+    var d = C.destinations.filter(function (x) { return x.slug === w[0]; })[0]; if (!d) return null;
+    return { name: d.name, where: d.country === "Brasil" ? d.region + " · Brasil" : d.country, text: d.summary, slug: d.slug, placeId: d.placeId, img: w[1], tint: w[2] };
+  }).filter(Boolean);
+  var win = window.PDWindow ? PDWindow.init({ band: $("#janela"), win: $("#win"), shade: $("#winShade"), full: $("#winFull"), fullImg: $("#winFullImg"), title: $("#winTitle"), stops: winStops }) : null;
+  // "Quero ir pra lá": leva ao planejador com o destino já escolhido
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest("[data-plan-dest]"); if (!a) return;
+    var pid = a.dataset.planDest;
+    setTimeout(function () { if (placeById[pid]) { if (mode === "hotel") applyMode("voo"); selectPlace($("#fDestino"), pid); toast("Destino escolhido. Agora informe a origem e as datas."); var o = $("#fOrigem"); if (o && !o.value) o.focus({ preventScroll: true }); } }, 60);
+  });
   function updateWindow(s) { if (!win || !s.dest) return; var d = destForPlace(s.dest.placeId); win.setLandscape(d && d.windowImage ? d.windowImage : "nuvens-douradas"); }
 
   // ---------- páginas internas ----------

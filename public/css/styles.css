@@ -251,7 +251,7 @@ fieldset{border:0;padding:0;margin:0 0 14px;display:flex;gap:10px;flex-wrap:wrap
 .matches h3{font-size:24px}
 
 /* ---------- Janela do avião ---------- */
-.win-band{height:320vh;background:var(--navy-3)}
+.win-band{--tint:255,214,140;height:560vh;background:var(--navy-3)}
 .win-sticky{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;display:grid;place-items:center}
 .cabin{position:absolute;inset:0;background:
   radial-gradient(60% 55% at 50% 50%,#d9d4cb 0%,#b9b2a6 55%,#8e877b 100%);}
@@ -586,3 +586,58 @@ body.lock .hdr{background:rgba(5,35,67,.97)}
 @keyframes heroDot{to{transform:scaleX(1)}}
 @media (prefers-reduced-motion:reduce){.hero-media .hero-slide,.hero-media .hero-slide.is-on{animation:none;transform:scale(1.06)}}
 @media (max-width:600px){.hero-foot{bottom:20px}.hero-place{font-size:12px}}
+
+/* ===== Janela: destinos pela janela + cabine mais realista ===== */
+.cabin{background-color:#cdc6ba;background-image:
+  radial-gradient(55% 60% at var(--wx,50%) 52%,#e6e1d8 0%,#cdc6ba 55%,#9d9588 100%)}
+.cabin::before{background:repeating-linear-gradient(90deg,transparent 0 22%,rgba(0,0,0,.045) 22% 22.25%,rgba(255,255,255,.18) 22.25% 22.5%,transparent 22.5% 50%),linear-gradient(180deg,transparent 70%,rgba(0,0,0,.08) 100%);opacity:1}
+.cabin-light{background:radial-gradient(34% 40% at var(--wx,50%) var(--wy,48%),rgba(var(--tint),.8),transparent 70%);transition:background 900ms ease}
+.cabin-panel{position:absolute;left:0;right:0;top:0;height:calc(var(--hdr) + 58px);background-color:#e3ded6;background-image:linear-gradient(180deg,#d8d2c8 0%,#ebe7e0 70%,#dcd5ca 100%);border-radius:0 0 50% 50%/0 0 34px 34px;box-shadow:0 10px 24px rgba(0,0,0,.14),inset 0 -2px 0 rgba(255,255,255,.6)}
+.cabin-sign{position:absolute;left:var(--wx,50%);bottom:14px;transform:translateX(-50%);width:40px;height:26px;border-radius:7px;background:#3b3a38;display:grid;place-items:center;box-shadow:inset 0 1px 2px rgba(0,0,0,.5),0 1px 0 rgba(255,255,255,.5)}
+.cabin-sign svg{width:18px;height:18px;fill:#77746e;stroke:#77746e;transition:fill 300ms ease,stroke 300ms ease,filter 300ms ease}
+.cabin-sign.on svg{fill:#ffcf6e;stroke:#ffcf6e;filter:drop-shadow(0 0 5px rgba(255,207,110,.9))}
+.cabin-vent{position:absolute;bottom:18px;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle,#8c877f 0 30%,#c9c3b9 32% 60%,#e2ddd5 62%);box-shadow:inset 0 1px 2px rgba(0,0,0,.3)}
+.cabin-vent:first-child{left:calc(var(--wx,50%) - 74px)}
+.cabin-vent:last-child{left:calc(var(--wx,50%) + 52px)}
+.cabin-win{position:absolute;--cw:calc(var(--ww,300px) * .78);width:var(--cw);aspect-ratio:3/4.2;top:calc(var(--wy,50%) - var(--cw) * .7);border-radius:46%/34%;background:#e6e1d8;box-shadow:inset 0 0 0 calc(var(--cw)*.03) #f1eee8,inset 0 0 0 calc(var(--cw)*.075) #dcd6cc,inset 0 0 0 calc(var(--cw)*.09) #b7ae9f,0 14px 34px rgba(0,0,0,.22),inset 0 0 calc(var(--cw)*.12) rgba(0,0,0,.2)}
+.cabin-win i{position:absolute;inset:9%;border-radius:44%/32%;background:repeating-linear-gradient(180deg,#ece8e1 0 12px,#ddd7cd 12px 13px);box-shadow:inset 0 -6px 12px rgba(0,0,0,.16)}
+.cabin-win-l{left:calc(var(--wx,50%) - var(--ww,300px) * 1.45 - var(--cw) / 2)}
+.cabin-win-r{left:calc(var(--wx,50%) + var(--ww,300px) * 1.45 - var(--cw) / 2)}
+.cabin-beam{position:absolute;left:calc(var(--wx,50%) - var(--ww,300px) * .25);top:calc(var(--wy,50%) - var(--ww,300px) * .35);width:calc(var(--ww,300px) * 1.3);height:120%;background:linear-gradient(180deg,rgba(var(--tint),.55),rgba(var(--tint),0) 70%);transform:skewX(-16deg);transform-origin:top;filter:blur(22px);mix-blend-mode:screen;opacity:0;pointer-events:none;transition:background 900ms ease}
+.win-glow{background:radial-gradient(circle at 50% 30%,rgba(var(--tint),.55),transparent 65%)}
+.win-stops,.win-stops img{position:absolute;inset:0}
+.win-stops img{width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.12)}
+
+/* Computador: janela à esquerda, cartão do destino à direita */
+.win-band:not(.simple) .win{left:calc(-1 * min(17vw,250px))}
+.win-card{position:absolute;z-index:5;left:calc(50% + min(3vw,40px));top:50%;width:min(380px,36vw);transform:translateY(-50%);opacity:0;visibility:hidden;background:rgba(255,255,255,.78);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.7);border-radius:22px;padding:24px 26px 20px;color:var(--ink);box-shadow:0 24px 60px rgba(3,23,45,.18)}
+.win-kick{display:flex;justify-content:space-between;align-items:center;margin:0 0 14px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.win-kick b{color:var(--gold-2);font-variant-numeric:tabular-nums;letter-spacing:.04em}
+.win-info h3{font-size:clamp(26px,2.6vw,34px);line-height:1.05;margin:0 0 6px;color:var(--navy)}
+.win-where{margin:0 0 12px;color:var(--blue);font-weight:700;font-size:14px}
+.win-text{margin:0 0 18px;color:var(--muted);font-size:15px;line-height:1.5}
+.win-act{display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px}
+.win-more{color:var(--navy);font-weight:700;font-size:14px;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.win-more::after{content:"→";margin-left:6px;transition:transform 160ms var(--ease-out)}
+@media (hover:hover) and (pointer:fine){.win-more:hover::after{transform:translateX(3px)}}
+.win-info.in>*{animation:winIn 450ms var(--ease-out) both}
+.win-info.in>*:nth-child(2){animation-delay:40ms}.win-info.in>*:nth-child(3){animation-delay:80ms}.win-info.in>*:nth-child(4){animation-delay:120ms}
+@keyframes winIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.win-dots{display:flex;gap:6px;margin-top:16px}
+.win-dots button{width:18px;height:3px;padding:0;border:0;border-radius:2px;background:rgba(5,35,67,.15);transition:background-color 300ms ease,width 300ms var(--ease-out)}
+.win-dots button.on{width:30px;background:var(--gold-2)}
+.win-band:not(.simple) .win-dots button{pointer-events:none}
+
+/* Celular e movimento reduzido: cartão abaixo da janela */
+.win-band.simple .win-sticky{display:flex;flex-direction:column;align-items:center;gap:22px}
+.win-band.simple .win-card{position:relative;left:auto;top:auto;transform:none;opacity:1;visibility:visible;width:min(92vw,420px);order:2}
+.win-band.simple .win-title{position:relative;bottom:auto;order:3;margin-top:4px}
+.win-band.simple .win-dots button{width:26px;height:4px;cursor:pointer}
+.win-band.simple .win-dots button.on{width:38px}
+.win-band.simple .cabin-win,.win-band.simple .cabin-beam{display:none}
+.win-band.simple .cabin-panel{height:var(--hdr)}
+.win-band.simple .cabin-sign,.win-band.simple .cabin-vent{display:none}
+.win-band.simple .win-stops img{transition:opacity 900ms ease}
+.win-band.expand .win-card{z-index:5}
+.win-band.expand.expanded .win-title{color:#fff;text-shadow:0 4px 30px rgba(0,0,0,.45)}
+@media (prefers-reduced-motion:reduce){.win-info.in>*{animation:none}}
