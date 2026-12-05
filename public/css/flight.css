@@ -1,32 +1,25 @@
 /* ============ Rota de voo (pista lateral) ============ */
-.fr{position:fixed;left:8px;top:calc(var(--hdr) + 14px);bottom:14px;width:42px;z-index:40;display:none}
+.fr{position:fixed;left:14px;top:calc(50% + var(--hdr) / 2);height:min(52vh,400px);width:20px;transform:translateY(-50%);z-index:40;display:none}
 .fr.on{display:block}
-.fr-strip{position:absolute;inset:0;border-radius:21px;background:linear-gradient(180deg,rgba(3,23,45,.86),rgba(5,35,67,.86));box-shadow:0 10px 30px rgba(3,23,45,.28),inset 0 0 0 1px rgba(255,255,255,.09);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.fr-strip{position:absolute;inset:0;border-radius:10px;background:rgba(3,23,45,.5);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .fr-svg{position:absolute;inset:0;overflow:visible;pointer-events:none}
-.fr-route{fill:none;stroke:rgba(255,255,255,.38);stroke-width:1.4;stroke-dasharray:1.5 5;stroke-linecap:round}
-.fr-done{fill:none;stroke:var(--gold);stroke-width:2;stroke-linecap:round;filter:drop-shadow(0 0 3px rgba(239,195,107,.55))}
-.fr-light{fill:rgba(255,255,255,.22);transition:fill 300ms ease}
-.fr-seg.lit .fr-light{fill:rgba(239,195,107,.6)}
-.fr-seg.cur .fr-light{fill:var(--gold);animation:frBlink 1.8s ease-in-out infinite}
-.fr-key{fill:rgba(255,255,255,.35)}
-.fr-seg.cur .fr-key,.fr-seg.lit .fr-key{fill:rgba(239,195,107,.8)}
-.fr-node{fill:var(--navy-3);stroke:rgba(255,255,255,.45);stroke-width:1.2;transition:fill 300ms ease,stroke 300ms ease}
-.fr-node.on{fill:var(--gold);stroke:var(--gold)}
-.fr-end{fill:none;stroke:rgba(239,195,107,.7)}
-.fr-plane{fill:url(#frGold);stroke:var(--navy-3);stroke-width:2.4;stroke-linejoin:round}
-.fr-shadow{fill:#000;filter:blur(1.5px)}
-@keyframes frBlink{0%,100%{opacity:1}50%{opacity:.35}}
-
+.fr-route{fill:none;stroke:rgba(255,255,255,.4);stroke-width:1;stroke-dasharray:1 4;stroke-linecap:round}
+.fr-done{fill:none;stroke:var(--gold);stroke-width:1.4;stroke-linecap:round}
+.fr-node{fill:rgba(255,255,255,.55);transition:fill 300ms ease}
+.fr-node.on{fill:var(--gold)}
+.fr-end{fill:rgba(255,255,255,.55)}
+.fr-plane{fill:var(--gold)}
+.fr-shadow{fill:#000}
 .fr-list{list-style:none;margin:0;padding:0;position:absolute;inset:0}
-.fr-list button{position:absolute;left:0;width:100%;margin:0;padding:0;background:none;border:0;border-radius:14px;cursor:pointer}
+.fr-list button{position:absolute;left:0;width:100%;margin:0;padding:0;background:none;border:0;border-radius:8px;cursor:pointer}
 .fr-list button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 @media (hover:hover) and (pointer:fine){.fr-list button:hover{background:rgba(255,255,255,.06)}}
 
-.fr-tip{position:absolute;left:54px;top:0;display:flex;align-items:center;gap:8px;white-space:nowrap;background:var(--navy);color:#fff;font:600 13px/1 var(--font);padding:8px 13px 8px 10px;border-radius:999px;border:1px solid rgba(239,195,107,.45);box-shadow:var(--sh-lg);opacity:0;transform:translate(-6px,-50%);transition:opacity 200ms ease,transform 200ms var(--ease-out);pointer-events:none}
-.fr-tip small{font:700 11px/1 var(--font);color:var(--gold);letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.fr-tip{position:absolute;left:30px;top:0;display:flex;align-items:center;gap:6px;white-space:nowrap;background:rgba(3,23,45,.88);color:#fff;font:600 12px/1 var(--font);padding:6px 10px;border-radius:999px;box-shadow:0 6px 18px rgba(3,23,45,.25);opacity:0;transform:translate(-6px,-50%);transition:opacity 200ms ease,transform 200ms var(--ease-out);pointer-events:none}
+.fr-tip small{font:700 10px/1 var(--font);color:var(--gold);letter-spacing:.04em;font-variant-numeric:tabular-nums}
 .fr-tip.show{opacity:1;transform:translate(0,-50%)}
 
-@media (prefers-reduced-motion:reduce){.fr-seg.cur .fr-light{animation:none}.fr-tip{transition:opacity 150ms ease}}
+@media (prefers-reduced-motion:reduce){.fr-tip{transition:opacity 150ms ease}}
 @media print{.fr,.pc,.pc-trail{display:none!important}}
 
 /* ============ Cursor de aviãozinho ============ */

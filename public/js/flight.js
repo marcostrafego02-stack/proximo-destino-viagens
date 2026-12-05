@@ -140,8 +140,8 @@
       var W = nav.clientWidth, H = nav.clientHeight;
       svg.setAttribute("viewBox", "0 0 " + W + " " + H);
       svg.setAttribute("width", W); svg.setAttribute("height", H);
-      Y0 = 20; Y1 = H - 26;
-      var cx = W / 2, A = W * 0.2, segH = (Y1 - Y0) / n;
+      Y0 = 10; Y1 = H - 12;
+      var cx = W / 2, A = W * 0.16, segH = (Y1 - Y0) / n;
 
       // Rota: meia onda por trecho (cruza o centro em cada divisa); reta no último trecho (aproximação final)
       pts = [];
@@ -151,23 +151,13 @@
       }
       route.setAttribute("d", pathD(1));
 
-      // Luzes de borda por trecho + barras de divisa + marcas de toque no último trecho
+      // Divisas entre trechos (pontinhos) + marca de pouso no fim
       gMarks.textContent = ""; gNodes.textContent = ""; list.textContent = "";
       segGroups = []; nodes = []; btns = [];
       for (var i = 0; i < n; i++) {
         var sg = el("g", { class: "fr-seg" }, gMarks), ya = Y0 + segH * i, yb = ya + segH;
-        for (var y = ya + 7; y < yb - 3; y += 11) {
-          el("circle", { class: "fr-light", cx: 6, cy: y.toFixed(1), r: 1.3 }, sg);
-          el("circle", { class: "fr-light", cx: W - 6, cy: y.toFixed(1), r: 1.3 }, sg);
-        }
-        if (i === n - 1) {
-          for (var p = 0; p < 4; p++) {
-            el("rect", { class: "fr-key", x: cx - 13 + p * 3.2, y: Y1 - 4, width: 1.6, height: 12, rx: 0.8 }, sg);
-            el("rect", { class: "fr-key", x: cx + 13 - p * 3.2 - 1.6, y: Y1 - 4, width: 1.6, height: 12, rx: 0.8 }, sg);
-          }
-        }
         segGroups.push(sg);
-        nodes.push(el("circle", { class: "fr-node", cx: cx, cy: ya.toFixed(1), r: 3.4 }, gNodes));
+        nodes.push(el("circle", { class: "fr-node", cx: cx, cy: ya.toFixed(1), r: 2.2 }, gNodes));
 
         var li = document.createElement("li"), b = document.createElement("button");
         b.type = "button";
@@ -176,7 +166,7 @@
         b.dataset.i = i;
         li.appendChild(b); list.appendChild(li); btns.push(b);
       }
-      el("circle", { class: "fr-node fr-end", cx: cx, cy: Y1.toFixed(1), r: 3.4 }, gNodes);
+      el("rect", { class: "fr-end", x: cx - 5, y: Y1 - 0.75, width: 10, height: 1.5, rx: 0.75 }, gNodes);
 
       measure();
       tt = target();
@@ -243,11 +233,11 @@
 
       // Altitude: quanto mais perto do fim, mais baixo (menor e com a sombra colada)
       var alt = 1 - ct;
-      var s = (22 / 64) * (1 + 0.42 * alt);
-      var off = 2 + 9 * alt;
+      var s = (15 / 64) * (1 + 0.35 * alt);
+      var off = 1 + 5 * alt;
       plane.setAttribute("transform", "translate(" + p.x.toFixed(2) + " " + p.y.toFixed(2) + ") rotate(" + ang.toFixed(2) + ") scale(" + s.toFixed(3) + ") translate(-32 -32)");
       shadow.setAttribute("transform", "translate(" + (p.x + off).toFixed(2) + " " + (p.y + off * 0.8).toFixed(2) + ") rotate(" + ang.toFixed(2) + ") scale(" + (s * 0.92).toFixed(3) + ") translate(-32 -32)");
-      shadow.style.opacity = (0.5 - 0.25 * alt).toFixed(2);
+      shadow.style.opacity = (0.3 - 0.15 * alt).toFixed(2);
       done.setAttribute("d", pathD(ct));
       setActive(Math.min(n - 1, Math.floor(tt * n + 1e-6)));
       if (tip.classList.contains("show") && hoverI < 0) tip.style.top = p.y + "px";
