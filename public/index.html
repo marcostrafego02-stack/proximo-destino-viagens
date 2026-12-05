@@ -18,8 +18,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="img/hero-lg.webp" imagesrcset="img/hero-sm.webp 760w, img/hero-lg.webp 1600w" imagesizes="100vw">
-<link rel="stylesheet" href="css/styles.css?v=20261205e">
-<link rel="stylesheet" href="css/flight.css?v=20261205e">
+<link rel="stylesheet" href="css/styles.css?v=20261205f">
+<link rel="stylesheet" href="css/flight.css?v=20261205f">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"TravelAgency","name":"Próximo Destino Viagens","slogan":"O mundo é grande. Seu próximo destino começa aqui.","logo":"img/logo.webp"}</script>
 </head>
 <body class="is-loading">
@@ -259,29 +259,24 @@
   <section class="win-band" id="janela" aria-labelledby="winTitle">
     <div class="win-sticky">
       <div class="cabin" aria-hidden="true">
-        <div class="cabin-panel">
-          <span class="cabin-vent"></span>
-          <span class="cabin-sign" id="cabinSign"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.4"/><path d="M8 9.5h8l-1 6h-2v5h-2v-5H9z"/><path d="M5.5 13.5h4.2M14.3 13.5h4.2" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg></span>
-          <span class="cabin-vent"></span>
-        </div>
-        <div class="cabin-win cabin-win-l"><i></i></div>
-        <div class="cabin-win cabin-win-r"><i></i></div>
-        <div class="cabin-beam"></div>
         <div class="cabin-light"></div>
       </div>
       <div class="win" id="win" aria-hidden="true">
         <div class="win-clip">
-          <div class="win-view"><img id="winImg" src="img/nuvens-douradas-lg.webp" alt="" loading="lazy" decoding="async"><div class="win-stops" id="winStops"></div></div>
+          <div class="win-view"><img id="winImg" src="img/nuvens-douradas-lg.webp" alt="" loading="lazy" decoding="async"></div>
           <div class="win-glow"></div>
           <div class="win-shade" id="winShade"><span class="win-handle"></span></div>
           <div class="win-glass"></div>
         </div>
         <div class="win-frame"></div>
       </div>
-      <div class="win-card" id="winCard" aria-live="polite">
-        <p class="win-kick"><span>Pela sua janela</span><b id="winCount"></b></p>
-        <div class="win-info" id="winInfo"></div>
-        <div class="win-dots" id="winDots" aria-hidden="true"></div>
+      <div class="fly" id="fly">
+        <div class="fly-move" aria-hidden="true"><div class="fly-slides"></div></div>
+        <div class="fly-wisps" aria-hidden="true"></div>
+        <div class="fly-shade" aria-hidden="true"></div>
+        <div class="fly-texts"></div>
+        <div class="fly-curtain" aria-hidden="true"></div>
+        <div class="fly-bar" aria-hidden="true"></div>
       </div>
       <div class="win-full" id="winFull" aria-hidden="true"><img id="winFullImg" src="img/nuvens-douradas-lg.webp" alt="" loading="lazy" decoding="async"></div>
       <h2 class="win-title" id="winTitle">Toda grande história começa com um novo destino.</h2>
@@ -387,12 +382,12 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="js/config.js?v=20261205e"></script>
-<script src="js/data.js?v=20261205e"></script>
-<script src="js/globe.js?v=20261205e"></script>
-<script src="js/window-scene.js?v=20261205e"></script>
-<script src="js/app.js?v=20261205e"></script>
-<script src="js/flight.js?v=20261205e"></script>
-<script src="js/hero-slides.js?v=20261205e"></script>
+<script src="js/config.js?v=20261205f"></script>
+<script src="js/data.js?v=20261205f"></script>
+<script src="js/globe.js?v=20261205f"></script>
+<script src="js/window-scene.js?v=20261205f"></script>
+<script src="js/app.js?v=20261205f"></script>
+<script src="js/flight.js?v=20261205f"></script>
+<script src="js/hero-slides.js?v=20261205f"></script>
 </body>
 </html>

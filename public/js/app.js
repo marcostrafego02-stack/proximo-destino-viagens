@@ -566,13 +566,13 @@
   $("#bpName").addEventListener("input", function () { if (lastSearch) renderPass(lastSearch, false); });
 
   // ---------- janela ----------
-  // destinos que passam pela janela (ordem, foto e cor da luz que entra na cabine)
-  var WIN_STOPS = [["rio-de-janeiro", "rio-02", "255,176,107"], ["paris", "paris-02", "255,160,180"], ["dubai", "dubai", "236,170,215"], ["lencois-maranhenses", "dunas-02", "190,236,255"], ["fernando-de-noronha", "ilha-tropical", "160,240,225"]];
+  // destinos do "voo" depois da janela (ordem e foto)
+  var WIN_STOPS = [["rio-de-janeiro", "rio-02"], ["paris", "paris-02"], ["dubai", "dubai"], ["lencois-maranhenses", "dunas-02"], ["fernando-de-noronha", "ilha-tropical"]];
   var winStops = WIN_STOPS.map(function (w) {
     var d = C.destinations.filter(function (x) { return x.slug === w[0]; })[0]; if (!d) return null;
-    return { name: d.name, where: d.country === "Brasil" ? d.region + " · Brasil" : d.country, text: d.summary, slug: d.slug, placeId: d.placeId, img: w[1], tint: w[2] };
+    return { name: d.name, where: d.country === "Brasil" ? d.region + " · Brasil" : d.country, text: d.summary, slug: d.slug, placeId: d.placeId, img: w[1] };
   }).filter(Boolean);
-  var win = window.PDWindow ? PDWindow.init({ band: $("#janela"), win: $("#win"), shade: $("#winShade"), full: $("#winFull"), fullImg: $("#winFullImg"), title: $("#winTitle"), stops: winStops }) : null;
+  var win = window.PDWindow ? PDWindow.init({ band: $("#janela"), win: $("#win"), shade: $("#winShade"), full: $("#winFull"), fullImg: $("#winFullImg"), title: $("#winTitle"), fly: $("#fly"), stops: winStops }) : null;
   // "Quero ir pra lá": leva ao planejador com o destino já escolhido
   document.addEventListener("click", function (e) {
     var a = e.target.closest("[data-plan-dest]"); if (!a) return;
