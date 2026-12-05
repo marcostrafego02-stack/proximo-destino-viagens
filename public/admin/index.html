@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Painel — Próximo Destino Viagens</title>
+<link rel="icon" type="image/png" href="../img/favicon.png">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<header class="top"><img src="../img/logo.webp" alt="" width="36" height="36"><b>Painel administrativo</b><span id="who"></span><button type="button" id="logout" hidden>Sair</button></header>
+
+<main id="app">
+  <section id="login" class="card narrow" hidden>
+    <h1>Entrar</h1>
+    <form id="loginForm">
+      <label>Usuário<input name="user" autocomplete="username" required></label>
+      <label>Senha<input name="password" type="password" autocomplete="current-password" required></label>
+      <p class="err" id="loginErr" role="alert"></p>
+      <button class="btn" type="submit">Entrar</button>
+    </form>
+  </section>
+
+  <section id="panel" hidden>
+    <nav class="tabs" role="tablist" aria-label="Seções do painel">
+      <button role="tab" data-tab="quotes" aria-selected="true">Solicitações</button>
+      <button role="tab" data-tab="content" aria-selected="false">Conteúdo</button>
+      <button role="tab" data-tab="settings" aria-selected="false">Contatos e configurações</button>
+      <button role="tab" data-tab="stats" aria-selected="false">Indicadores</button>
+    </nav>
+
+    <div data-pane="quotes">
+      <div class="bar"><label>Status <select id="qFilter"><option value="">Todos</option></select></label><button class="btn ghost" id="qCsv" type="button">Copiar CSV</button></div>
+      <div id="qList" aria-live="polite"></div>
+    </div>
+
+    <div data-pane="content" hidden>
+      <div class="bar"><label>Coleção <select id="col">
+        <option value="destinations">Destinos</option><option value="stays">Hospedagens</option><option value="packages">Pacotes</option>
+        <option value="promotions">Promoções</option><option value="testimonials">Depoimentos</option><option value="services">Serviços (institucional)</option>
+      </select></label><button class="btn ghost" id="add" type="button">+ Novo item</button><button class="btn" id="save" type="button">Salvar coleção</button></div>
+      <p class="hint" id="colHint"></p>
+      <p class="err" id="colErr" role="alert"></p>
+      <div id="items"></div>
+    </div>
+
+    <div data-pane="settings" hidden>
+      <form id="setForm" class="card">
+        <p class="hint">Preencha somente dados reais e confirmados. Campos vazios ficam ocultos no site.</p>
+        <div class="grid2">
+          <label>WhatsApp (DDI+DDD+número)<input name="whatsapp" inputmode="numeric" placeholder="5585..."></label>
+          <label>WhatsApp — como exibir<input name="whatsappLabel"></label>
+          <label>E-mail<input name="email" type="email"></label>
+          <label>Telefone<input name="phone"></label>
+          <label>Instagram (usuário)<input name="instagram"></label>
+          <label>Endereço<input name="address"></label>
+          <label>CNPJ<input name="cnpj"></label>
+          <label>Cadastur<input name="cadastur"></label>
+        </div>
+        <label class="inline"><input type="checkbox" name="legalReviewed"> Política de privacidade e termos revisados juridicamente (remove o aviso de “modelo”)</label>
+        <p class="err" id="setErr" role="alert"></p>
+        <button class="btn" type="submit">Salvar</button>
+      </form>
+    </div>
+
+    <div data-pane="stats" hidden><div id="statsBox" class="card"></div></div>
+  </section>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<script src="admin.js"></script>
+</body>
+</html>

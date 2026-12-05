@@ -1,0 +1,48 @@
+# Publica a versão estática do site no GitHub Pages a cada push na branch main.
+# No Pages não há servidor: o formulário de orçamento mostra que o envio on-line
+# não está configurado e oferece "copiar resumo"/WhatsApp. Para envio real e painel
+# /admin, hospede o servidor (server/server.js) em Render, Railway, VPS etc. e
+# defina a variável do repositório API_BASE_URL (ex.: https://api.seudominio.com.br).
+name: Publicar no GitHub Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Montar site estático
+        env:
+          API_BASE_URL: ${{ vars.API_BASE_URL }}
+        run: |
+          mkdir _site
+          cp -r public/. _site/
+          rm -rf _site/admin _site/uploads
+          if [ -n "$API_BASE_URL" ]; then
+            sed -i "s|quoteEndpoint: \"/api/orcamento\"|quoteEndpoint: \"${API_BASE_URL%/}/api/orcamento\"|; s|contentEndpoint: \"/api/content\"|contentEndpoint: \"${API_BASE_URL%/}/api/content\"|" _site/js/config.js
+          else
+            sed -i 's|quoteEndpoint: "/api/orcamento"|quoteEndpoint: ""|; s|contentEndpoint: "/api/content"|contentEndpoint: ""|' _site/js/config.js
+          fi
+          touch _site/.nojekyll
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
