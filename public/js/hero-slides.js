@@ -1,15 +1,21 @@
-/* Hero com várias fotos de aviões: troca suave a cada poucos segundos e cada
-   foto desliza devagar para a direita, no sentido do voo, dando ideia de movimento.
+/* Hero com várias fotos de paisagens: troca suave a cada poucos segundos e cada
+   foto desliza devagar, dando ideia de movimento. Mostra o nome do lugar no canto.
    Para pôr mais fotos, basta acrescentar <img class="hero-slide" data-src=...> no index.html. */
 (function () {
   "use strict";
   var media = document.querySelector(".hero-media");
   var slides = media ? [].slice.call(media.querySelectorAll(".hero-slide")) : [];
   var dotsBox = document.querySelector(".hero-dots");
+  var place = document.querySelector(".hero-place");
+  function setPlace(img) {
+    if (!place) return;
+    place.classList.remove("on");
+    setTimeout(function () { place.textContent = img.dataset.place || ""; place.classList.add("on"); }, 250);
+  }
   if (slides.length < 2) return;
 
   var reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var HOLD = 6500, cur = 0, timer = 0, visible = true;
+  var HOLD = 6000, cur = 0, timer = 0, visible = true;
 
   function load(img) {
     if (!img.dataset.src) return;
@@ -37,6 +43,7 @@
         d.classList.toggle("on", k === i);
         var bar = d.firstChild; bar.style.animation = "none"; void bar.offsetWidth; bar.style.animation = "";
       });
+      setPlace(next);
       cur = i;
     };
     if (next.complete && next.naturalWidth) go(); else next.addEventListener("load", go, { once: true });
@@ -50,6 +57,7 @@
 
   dotsBox.style.setProperty("--hold", HOLD + "ms");
   dots[0].classList.add("on");
+  if (place) { place.textContent = slides[0].dataset.place || ""; place.classList.add("on"); }
   if (reduced) { dotsBox.hidden = true; return; } // sem troca automática para quem reduz movimento
 
   // começa depois que a página carregou, para não atrasar a primeira foto

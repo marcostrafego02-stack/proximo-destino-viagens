@@ -571,14 +571,18 @@ body.lock .hdr{background:rgba(5,35,67,.97)}
   .burger{margin-left:6px}
 }
 
-/* Hero: várias fotos de aviões, troca suave e deslize no sentido do voo */
+/* Hero: várias fotos de paisagens, troca suave e deslize lento */
 .hero-media .hero-slide{position:absolute;inset:0;opacity:0;transition:opacity 1600ms ease;transform:scale(1.12) translate3d(-2.5%,0,0)}
 .hero-media .hero-slide.is-on{opacity:1;animation:heroDrift 9000ms linear forwards}
 .hero-media.paused .hero-slide{animation-play-state:paused}
 @keyframes heroDrift{from{transform:scale(1.12) translate3d(-2.5%,.6%,0)}to{transform:scale(1.12) translate3d(2.5%,-.6%,0)}}
-.hero-dots{position:absolute;z-index:3;right:max(5vw,16px);bottom:34px;display:flex;gap:6px}
+.hero-foot{position:absolute;z-index:3;right:max(5vw,16px);bottom:30px;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.hero-place{font-size:13px;font-weight:600;letter-spacing:.02em;color:rgba(255,255,255,.85);text-shadow:0 1px 10px rgba(3,23,45,.6);opacity:0;transform:translateY(4px);transition:opacity 400ms ease,transform 400ms var(--ease-out)}
+.hero-place.on{opacity:1;transform:none}
+.hero-dots{display:flex;gap:6px}
 .hero-dots span{width:22px;height:2px;border-radius:2px;background:rgba(255,255,255,.3);overflow:hidden}
 .hero-dots i{display:block;height:100%;width:100%;background:#fff;transform:scaleX(0);transform-origin:left}
-.hero-dots span.on i{animation:heroDot var(--hold,6500ms) linear forwards}
+.hero-dots span.on i{animation:heroDot var(--hold,6000ms) linear forwards}
 @keyframes heroDot{to{transform:scaleX(1)}}
 @media (prefers-reduced-motion:reduce){.hero-media .hero-slide,.hero-media .hero-slide.is-on{animation:none;transform:scale(1.06)}}
+@media (max-width:600px){.hero-foot{bottom:20px}.hero-place{font-size:12px}}
