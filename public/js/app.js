@@ -11,6 +11,14 @@
   var reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   var METRO = { "sao-paulo": "SAO", "rio-de-janeiro": "RIO", "belo-horizonte": "BHZ", "paris": "PAR", "londres": "LON", "roma": "ROM", "nova-york": "NYC", "toquio": "TYO", "buenos-aires": "BUE", "dubai": "DXB" };
   var CAT = { praias: "Praias", montanhas: "Montanhas", cidades: "Cidades", natureza: "Natureza", familia: "Viagens em família", romanticas: "Viagens românticas" };
+  // Regiões usadas para organizar a página de destinos
+  var ZONES = [["nordeste", "Nordeste"], ["sudeste", "Sudeste"], ["sul", "Sul"], ["centro-oeste-norte", "Centro-Oeste e Norte"], ["america-do-sul", "América do Sul e Paraguai"], ["eua-caribe", "Estados Unidos, Caribe e México"], ["europa", "Europa"], ["africa", "África"], ["asia", "Ásia e Oriente Médio"]];
+  var UF_ZONE = { nordeste: ["Alagoas", "Bahia", "Ceará", "Maranhão", "Paraíba", "Pernambuco", "Piauí", "Rio Grande do Norte", "Sergipe"], sudeste: ["Espírito Santo", "Minas Gerais", "Rio de Janeiro", "São Paulo"], sul: ["Paraná", "Rio Grande do Sul", "Santa Catarina"] };
+  function zoneOf(d) {
+    if (d.zone && ZONES.some(function (z) { return z[0] === d.zone; })) return d.zone;
+    if (d.scope === "nacional") { for (var k in UF_ZONE) if (UF_ZONE[k].indexOf(d.region) > -1) return k; return "centro-oeste-norte"; }
+    return "outros";
+  }
   var PKT = { nacional: "Nacional", internacional: "Internacional", familia: "Família", "lua-de-mel": "Lua de mel", aventura: "Aventura", luxo: "Luxo", ferias: "Férias" };
   var STC = { hotel: "Hotel", resort: "Resort", pousada: "Pousada", apartamento: "Apartamento", hostel: "Hostel", luxo: "Luxo", chale: "Chalé", bangalo: "Bangalô" };
   var SET = { litoral: "Litoral", serra: "Serra", cidade: "Cidade", ilha: "Ilha" };
@@ -176,8 +184,10 @@
       '<a class="tile-cta" href="#destino-' + esc(d.slug) + '">Conhecer destino</a></div></article>';
   }
   function destTiles(list) {
-    var l = list.filter(function (d) { return d.images && d.images[0]; }).concat(list.filter(function (d) { return !(d.images && d.images[0]); }));
-    var sp = spans(l.length);
+    var withImg = list.filter(function (d) { return d.images && d.images[0]; }), noImg = list.filter(function (d) { return !(d.images && d.images[0]); });
+    var l = withImg.concat(noImg);
+    // destinos com foto usam o mosaico; os que ainda não têm foto ficam em cartões menores, 3 por linha
+    var sp = spans(withImg.length).concat(noImg.map(function (d, i) { var left = noImg.length - (i - i % 3); return { c: left >= 3 ? 4 : 12 / left, r: 1 }; }));
     return l.map(function (d, i) { return destTile(d, sp[i]); }).join("");
   }
   function destCard(d) { return '<div class="mosaic">' + destTiles([d]) + "</div>"; }
@@ -214,7 +224,7 @@
   }
 
   function renderHome() {
-    filterChips($('[data-filter-for="destGridHome"]'), $("#destGridHome"), function () { return C.destinations; });
+    filterChips($('[data-filter-for="destGridHome"]'), $("#destGridHome"), function () { var f = C.destinations.filter(function (d) { return d.images && d.images[0]; }); return f.length >= 4 ? f : C.destinations.slice(0, 9); }); // na home, só os destaques com foto
     $("#stayCarousel").innerHTML = C.stays.map(stayCard).join("");
     $("#packGridHome").innerHTML = C.packages.slice(0, 4).map(packCard).join("");
     $("#svcList").innerHTML = C.services.map(function (s) { return "<li><h3>" + esc(s.title) + "</h3><p>" + esc(s.text) + "</p></li>"; }).join("");
@@ -590,11 +600,25 @@
   var PAGES = {
     destinos: function () {
       setTimeout(function () {
-        filterChips($("#pgFilters"), $("#pgGrid"), function () { var sc = $("#pgScope").value; return C.destinations.filter(function (d) { return !sc || d.scope === sc; }); });
-        $("#pgScope").addEventListener("change", function () { $('#pgFilters [data-cat="todos"]').click(); });
+        var zoneSel = $("#pgZone"), grid = $("#pgGrid"), host = $("#pgFilters"), cat = "todos";
+        var cats = ["todos"].concat(Object.keys(CAT));
+        host.innerHTML = cats.map(function (c) { return '<button type="button" class="chip" aria-pressed="' + (c === "todos") + '" data-cat="' + c + '">' + (c === "todos" ? "Todos" : CAT[c]) + "</button>"; }).join("");
+        function apply() {
+          var z = zoneSel.value;
+          var items = C.destinations.filter(function (d) { return (cat === "todos" || (d.categories || []).indexOf(cat) > -1) && (!z || zoneOf(d) === z || (z === "brasil" && d.scope === "nacional") || (z === "mundo" && d.scope === "internacional")); });
+          if (!items.length) { grid.innerHTML = '<p class="empty">Nenhum destino com esses filtros por enquanto. <a href="#orcamento">Peça uma sugestão</a>.</p>'; return; }
+          var groups = ZONES.concat([["outros", "Outros destinos"]]).map(function (zz) { return [zz[1], items.filter(function (d) { return zoneOf(d) === zz[0]; })]; }).filter(function (g) { return g[1].length; });
+          grid.innerHTML = groups.map(function (g) {
+            return '<section class="zone"><h2 class="zone-h">' + esc(g[0]) + ' <small>' + g[1].length + (g[1].length > 1 ? " destinos" : " destino") + '</small></h2><div class="mosaic">' + destTiles(g[1]) + "</div></section>";
+          }).join("");
+        }
+        host.addEventListener("click", function (e) { var b = e.target.closest("[data-cat]"); if (!b) return; $$("[data-cat]", host).forEach(function (x) { x.setAttribute("aria-pressed", x === b); }); cat = b.dataset.cat; apply(); });
+        zoneSel.addEventListener("change", apply);
+        apply();
       });
-      return { title: "Destinos", html: heroPage("Destinos", "Praias, montanhas, cidades e natureza no Brasil e no mundo.", "praia-panorama", [["Destinos"]]) +
-        '<section class="page-body light"><div class="wrap"><div class="row" style="align-items:center"><div class="field" style="flex:0 1 240px"><label for="pgScope">Abrangência</label><select id="pgScope"><option value="">Nacionais e internacionais</option><option value="nacional">Nacionais</option><option value="internacional">Internacionais</option></select></div></div><div class="filters" id="pgFilters" role="group" aria-label="Filtrar por categoria"></div><div class="mosaic" id="pgGrid" aria-live="polite"></div><p class="img-note">' + esc(DATA.imageNote) + "</p></div></section>" };
+      var opts = '<option value="">Todas as regiões</option><option value="brasil">Todo o Brasil</option><option value="mundo">Todo o exterior</option>' + ZONES.map(function (z) { return '<option value="' + z[0] + '">' + esc(z[1]) + "</option>"; }).join("");
+      return { title: "Destinos", html: heroPage("Destinos", "Os lugares que os brasileiros mais procuram, no Brasil e no mundo.", "praia-panorama", [["Destinos"]]) +
+        '<section class="page-body light"><div class="wrap"><div class="row" style="align-items:center"><div class="field" style="flex:0 1 300px"><label for="pgZone">Região</label><select id="pgZone">' + opts + '</select></div></div><div class="filters" id="pgFilters" role="group" aria-label="Filtrar por categoria"></div><div id="pgGrid" aria-live="polite"></div><p class="img-note">' + esc(DATA.imageNote) + " Destinos sem foto mostram um espaço reservado até a agência incluir imagens reais.</p></div></section>" };
     },
     hospedagens: function () {
       setTimeout(function () {

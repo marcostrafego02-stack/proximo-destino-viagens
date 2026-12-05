@@ -634,3 +634,10 @@ body.lock .hdr{background:rgba(5,35,67,.97)}
 .win-band.simple .win-title{position:relative;bottom:auto;padding:0 6vw}
 .win-band.reduced .fly-move,.win-band.reduced .fly-wisps i{animation:none}
 .win-band.reduced .fly-wisps{display:none}
+
+/* Página de destinos agrupada por região */
+#pgGrid .zone{margin-top:40px}
+#pgGrid .zone:first-child{margin-top:8px}
+.zone-h{display:flex;align-items:baseline;gap:12px;margin:0 0 18px;font-size:clamp(24px,2.6vw,32px);color:var(--navy);padding-bottom:10px;border-bottom:1px solid var(--line)}
+.zone-h small{font-size:14px;font-weight:600;color:var(--muted)}
+.cabin{background-color:#b9b2a6}

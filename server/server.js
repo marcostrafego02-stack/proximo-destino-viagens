@@ -98,6 +98,7 @@ function lines(v, maxItems, max) { return (Array.isArray(v) ? v : []).map(x => s
 const ENUMS = {
   categories: ["praias", "montanhas", "cidades", "natureza", "familia", "romanticas"],
   scope: ["nacional", "internacional"],
+  zone: ["nordeste", "sudeste", "sul", "centro-oeste-norte", "america-do-sul", "eua-caribe", "europa", "africa", "asia"],
   stayCat: ["hotel", "resort", "pousada", "apartamento", "hostel", "luxo", "chale", "bangalo"],
   setting: ["litoral", "serra", "cidade", "ilha"],
   packType: ["nacional", "internacional", "familia", "lua-de-mel", "aventura", "luxo", "ferias"],
@@ -106,13 +107,14 @@ const ENUMS = {
 };
 const VALIDATORS = {
   destinations(it) {
-    const o = { slug: str(it.slug, 60), name: str(it.name, 80), region: str(it.region, 80), country: str(it.country, 80), placeId: str(it.placeId, 60), scope: str(it.scope, 20),
+    const o = { slug: str(it.slug, 60), name: str(it.name, 80), region: str(it.region, 80), country: str(it.country, 80), placeId: str(it.placeId, 60), scope: str(it.scope, 20), zone: str(it.zone, 30),
       categories: lines(it.categories, 6, 20).filter(c => ENUMS.categories.includes(c)), images: lines(it.images, 8, 80).filter(imgOk), windowImage: str(it.windowImage, 80),
       summary: str(it.summary, 220), description: str(it.description, 2000), attractions: lines(it.attractions, 20, 160), tips: lines(it.tips, 12, 240), alsoPlaces: lines(it.alsoPlaces, 5, 60) };
     if (!slugOk(o.slug)) return "slug inválido (use letras minúsculas, números e hífens)";
     if (!o.name || !o.summary) return "nome e resumo são obrigatórios";
     if (!db.content.places.some(p => p.id === o.placeId)) return "placeId deve existir na lista de lugares (coordenadas reais)";
     if (!ENUMS.scope.includes(o.scope)) return "abrangência inválida";
+    if (o.zone && !ENUMS.zone.includes(o.zone)) return "região inválida";
     if (!imgOk(o.windowImage)) return "imagem da janela inválida";
     return o;
   },

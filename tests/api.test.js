@@ -17,7 +17,7 @@ test("conteúdo público vem do seed com coordenadas reais", async () => {
   assert.equal(r.s, 200);
   const fortal = r.b.places.find(p => p.id === "fortaleza");
   assert.ok(Math.abs(fortal.lat + 3.73) < 0.05 && Math.abs(fortal.lon + 38.53) < 0.05);
-  assert.equal(r.b.destinations.length, 11);
+  assert.equal(r.b.destinations.length, 52);
   assert.deepEqual(r.b.testimonials, []);
 });
 test("orçamento válido gera protocolo", async () => {
