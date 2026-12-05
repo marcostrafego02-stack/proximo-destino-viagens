@@ -2,7 +2,9 @@
  * Janela do avião controlada pelo scroll (sem dependências).
  * Camadas independentes: cabine (CSS), paisagem (img), persiana (CSS), vidro e moldura (CSS).
  * Progresso 0→1 derivado da posição da seção (scrub). Rolar para cima reverte a sequência.
- * Em telas pequenas ou com movimento reduzido: versão simples, sem prender a rolagem.
+ * Em telas pequenas: versão leve, sem prender a rolagem — a persiana sobe e a paisagem se expande
+ * da janela até a largura toda conforme a seção passa pela tela (e volta ao rolar para cima).
+ * Com movimento reduzido: versão simples e estática.
  */
 (function () {
   "use strict";
@@ -13,25 +15,49 @@
   function init(o) {
     var band = o.band, win = o.win, shade = o.shade, full = o.full, title = o.title;
     var light = band.querySelector(".cabin-light"), glow = win.querySelector(".win-glow"), cabin = band.querySelector(".cabin");
-    var viewImg = win.querySelector(".win-view img");
+    var viewImg = win.querySelector(".win-view img"), sticky = band.querySelector(".win-sticky"), clip = win.querySelector(".win-clip");
     var mqReduce = matchMedia("(prefers-reduced-motion: reduce)"), mqSmall = matchMedia("(max-width: 700px)");
-    var simple = false, ticking = false, lastP = -1;
+    var simple = false, expand = false, ready = false, ticking = false, lastP = -1, io = null;
 
     function setMode() {
       simple = mqReduce.matches || mqSmall.matches;
+      expand = simple && !mqReduce.matches;
       band.classList.toggle("simple", simple);
+      band.classList.toggle("expand", expand);
+      band.classList.remove("expanded");
       [win, shade, full, title, light, glow, cabin, viewImg].forEach(function (n) { if (n) n.style.cssText = ""; });
       lastP = -1;
+      if (io) { io.disconnect(); io = null; }
       if (simple) {
-        var io = new IntersectionObserver(function (en) {
-          en.forEach(function (e) { if (e.isIntersecting) { band.classList.add("opened"); io.disconnect(); } });
+        io = new IntersectionObserver(function (en) {
+          en.forEach(function (e) {
+            if (!e.isIntersecting) return;
+            band.classList.add("opened"); io.disconnect(); io = null;
+            // a expansão só começa depois que a persiana terminou de subir
+            setTimeout(function () { ready = true; lastP = -1; onScroll(); }, 900);
+          });
         }, { threshold: .35 });
         io.observe(band);
       } else update();
     }
 
+    // Celular: a paisagem sai do recorte da janela e cresce até cobrir a seção inteira.
+    function updateExpand() {
+      var r = band.getBoundingClientRect(), vh = window.innerHeight;
+      if (r.bottom < 0 || r.top > vh) return;
+      var p = ready ? clamp((vh * 0.62 - (r.top + r.height / 2)) / (vh * 0.42), 0, 1) : 0;
+      if (Math.abs(p - lastP) < 0.0005) return; lastP = p;
+      var e = smooth(p), s = sticky.getBoundingClientRect(), w = clip.getBoundingClientRect(), k = 1 - e;
+      full.style.clipPath = "inset(" + ((w.top - s.top) * k).toFixed(1) + "px " + ((s.right - w.right) * k).toFixed(1) + "px " +
+        ((s.bottom - w.bottom) * k).toFixed(1) + "px " + ((w.left - s.left) * k).toFixed(1) + "px round " +
+        (w.width * 0.44 * k).toFixed(1) + "px / " + (w.height * 0.32 * k).toFixed(1) + "px)";
+      full.style.visibility = e < 0.02 ? "hidden" : "visible";
+      band.classList.toggle("expanded", e > 0.6);
+    }
+
     function update() {
       ticking = false;
+      if (expand) return updateExpand();
       if (simple) return;
       var r = band.getBoundingClientRect(), vh = window.innerHeight;
       var total = r.height - vh; if (total <= 0) return;

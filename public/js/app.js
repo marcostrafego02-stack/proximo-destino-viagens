@@ -54,14 +54,12 @@
   }
 
   // ---------- preloader ----------
-  // Avião realista que taxia sobre a barra de progresso e decola. O progresso segue o carregamento real
-  // (imagem do hero, logo e fontes), suavizado no tempo para o avião não dar saltos.
+  // Avião dourado com rastro (estático) e uma linha fina que se acende. O progresso segue o carregamento real
+  // (imagem do hero, logo e fontes), suavizado no tempo para a linha não dar saltos.
   (function preloader() {
-    var pl = $("#preloader"), bar = $(".pl-bar span"), pb = $(".pl-bar"), plane = $("#plPlane"), track = $(".pl-track"), seen = store("pd_intro");
+    var pl = $("#preloader"), bar = $(".pl-bar span"), pb = $(".pl-bar"), seen = store("pd_intro");
     var finished = false, t0 = performance.now(), real = 0, shown = 0, MIN = 2400;
     function place(p) {
-      var w = track.clientWidth - 72, lift = Math.max(0, (p - 0.5) / 0.5), e = lift * lift * (3 - 2 * lift);
-      plane.style.transform = "translate(" + (p * w).toFixed(1) + "px," + (-e * 40).toFixed(1) + "px) rotate(" + (-e * 13).toFixed(2) + "deg)";
       bar.style.transform = "scaleX(" + p.toFixed(3) + ")"; pb.setAttribute("aria-valuenow", Math.round(p * 100));
     }
     function finish(fast) {
@@ -72,9 +70,7 @@
       };
       if (fast || reduced) { pl.style.transition = "opacity .3s"; go(); return; }
       place(1);
-      pl.classList.add("takeoff");
-      plane.style.transform = "translate(" + (track.clientWidth + 40) + "px,-110px) rotate(-20deg)";
-      setTimeout(go, 650);
+      setTimeout(go, 450);
     }
     $("#plSkip").addEventListener("click", function () { finish(true); });
     if (seen || reduced) { place(1); setTimeout(function () { finish(true); }, 150); return; }
