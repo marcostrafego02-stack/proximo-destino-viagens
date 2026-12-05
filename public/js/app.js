@@ -92,12 +92,37 @@
 
   // ---------- cabeçalho e menu móvel ----------
   var hdr = $("#hdr"), burger = $("#burger"), mnav = $("#mnav");
-  function hdrState() { hdr.classList.toggle("solid", window.scrollY > 40 || current.view !== "home"); }
-  function closeMenu(focusBack) { burger.setAttribute("aria-expanded", "false"); burger.setAttribute("aria-label", "Abrir menu"); mnav.hidden = true; document.body.classList.remove("lock"); if (focusBack) burger.focus(); }
+  function hdrState() { hdr.classList.toggle("solid", window.scrollY > 40 || current.view !== "home"); hdrTone(); }
+  // Cabeçalho transparente: texto escuro quando passa sobre uma seção clara, branco sobre as escuras
+  function bgLight(node) {
+    var c = getComputedStyle(node).backgroundColor.match(/[\d.]+/g);
+    if (!c || (c.length > 3 && +c[3] < 0.5)) return null;
+    return (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255 > 0.6;
+  }
+  function toneAt(x, y) {
+    var stack = document.elementsFromPoint(x, y);
+    for (var i = 0; i < stack.length; i++) {
+      if (!stack[i].closest("main,footer")) continue; // ignora cabeçalho, pista, cursor e camadas soltas
+      // primeiro fundo opaco e largo (≥ 1/4 da tela) a partir do ponto, subindo na árvore
+      for (var m = stack[i]; m && m !== document.body; m = m.parentElement) {
+        if (m.offsetWidth < window.innerWidth * 0.25) continue;
+        var b = bgLight(m); if (b !== null) return b;
+      }
+      return false;
+    }
+    return false;
+  }
+  function hdrTone() {
+    if (document.body.classList.contains("lock") || !document.elementsFromPoint) { hdr.classList.remove("on-light"); return; }
+    var y = hdr.offsetHeight / 2, w = window.innerWidth, votes = 0;
+    [0.1, 0.3, 0.5, 0.7, 0.9].forEach(function (f) { if (toneAt(w * f, y)) votes++; });
+    hdr.classList.toggle("on-light", votes >= 3);
+  }
+  function closeMenu(focusBack) { burger.setAttribute("aria-expanded", "false"); burger.setAttribute("aria-label", "Abrir menu"); mnav.hidden = true; document.body.classList.remove("lock"); hdrState(); if (focusBack) burger.focus(); }
   burger.addEventListener("click", function () {
     var open = burger.getAttribute("aria-expanded") !== "true";
     if (!open) return closeMenu();
-    burger.setAttribute("aria-expanded", "true"); burger.setAttribute("aria-label", "Fechar menu"); mnav.hidden = false; document.body.classList.add("lock"); hdr.classList.add("solid");
+    burger.setAttribute("aria-expanded", "true"); burger.setAttribute("aria-label", "Fechar menu"); mnav.hidden = false; document.body.classList.add("lock"); hdr.classList.add("solid"); hdrTone();
     var f = $("a", mnav); f && f.focus();
   });
   mnav.addEventListener("click", function (e) { if (e.target.closest("a")) closeMenu(); });

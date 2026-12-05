@@ -546,3 +546,27 @@ ul.list.cols li{padding:12px 0;margin:0;border-bottom:1px solid var(--line);font
 
 /* Preloader: linha fina de progresso */
 .pl-track{width:min(200px,60vw);margin:22px 0 14px}
+
+/* Cabeçalho transparente e minimalista (texto se adapta ao fundo) */
+.hdr{transition:background-color 200ms ease,border-color 200ms ease}
+.hdr.solid{background:transparent;-webkit-backdrop-filter:blur(10px) saturate(140%);backdrop-filter:blur(10px) saturate(140%);box-shadow:none;border-bottom:1px solid rgba(255,255,255,.12)}
+.brand b,.nav a{transition:color 200ms ease,background-color 150ms ease,opacity 150ms ease}
+.hdr:not(.on-light) .brand b,.hdr:not(.on-light) .nav a{text-shadow:0 1px 8px rgba(3,23,45,.35)}
+.hdr.on-light.solid{border-bottom-color:rgba(5,35,67,.08)}
+.hdr.on-light .brand,.hdr.on-light .nav a{color:var(--navy)}
+.hdr.on-light .brand small{color:var(--gold-2)}
+.hdr.on-light .nav a[aria-current=page]{color:var(--blue);background:rgba(5,35,67,.06)}
+.burger span{transition:transform 200ms var(--ease-out),opacity 150ms ease,background-color 200ms ease}
+.hdr.solid .burger{background:transparent;border-color:rgba(255,255,255,.25)}
+.hdr.on-light .burger{border-color:rgba(5,35,67,.2)}
+.hdr.on-light .burger span{background:var(--navy)}
+body.lock .hdr{background:rgba(5,35,67,.97)}
+@media (hover:hover) and (pointer:fine){.hdr.on-light .nav a:hover{background:rgba(5,35,67,.06)}}
+
+/* Serviços no cabeçalho em telas médias (o menu completo continua no botão) */
+@media (min-width:760px) and (max-width:1100px){
+  .nav{display:block}
+  .nav li:has(> a[data-nav=inicio]),.nav li:has(> a[data-nav=sobre]),.nav li:has(> a[data-nav=contato]){display:none}
+  .nav a{font-size:14px;padding:8px 10px}
+  .burger{margin-left:6px}
+}
