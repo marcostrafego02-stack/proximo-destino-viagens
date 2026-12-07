@@ -176,7 +176,7 @@
     var img = d.images && d.images[0], loc = d.region + " · " + d.country;
     var showSum = sp.big || sp.wide || sp.c >= 6;
     return '<article class="tile dcard' + (img ? "" : " noimg") + (sp.big ? " big" : "") + '" style="grid-column:span ' + sp.c + ";grid-row:span " + sp.r + '" data-cats="' + esc((d.categories || []).join(" ")) + '">' +
-      (img ? '<div class="tile-media">' + pic(img, "Ilustração: " + d.name, sp.big ? "(max-width:700px) 92vw, 60vw" : "(max-width:700px) 92vw, 40vw") + '</div><span class="tile-ia">Ilustrativa</span>' : "") +
+      (img ? '<div class="tile-media">' + pic(img, "" + d.name, sp.big ? "(max-width:700px) 92vw, 60vw" : "(max-width:700px) 92vw, 40vw") + '</div>' : "") +
       '<span class="tile-tag">' + esc(CAT[(d.categories || [])[0]] || "") + "</span>" +
       '<div class="tile-body"><p class="tile-loc">' + esc(loc) + "</p><h3>" + esc(d.name) + "</h3>" +
       (showSum ? '<p class="tile-sum">' + esc(d.summary) + "</p>" : "") +
@@ -194,7 +194,7 @@
   function amenText(a) { a = a || []; return a.slice(0, 3).join(" · ") + (a.length > 3 ? " · +" + (a.length - 3) : ""); }
   function stayCard(s) {
     return '<article class="stay">' +
-      '<a class="stay-media" href="#hospedagem-' + esc(s.slug) + '" tabindex="-1" aria-hidden="true">' + pic(s.image, "", "(max-width:700px) 80vw, 320px") + (s.image ? '<span class="tile-ia">Exemplo ilustrativo</span>' : "") + "</a>" +
+      '<a class="stay-media" href="#hospedagem-' + esc(s.slug) + '" tabindex="-1" aria-hidden="true">' + pic(s.image, "", "(max-width:700px) 80vw, 320px") + "</a>" +
       '<p class="stay-cat">' + esc(STC[s.category] || s.category) + " · " + esc(SET[s.setting] || s.setting || "") + (s.location ? " · " + esc(s.location) : "") + "</p>" +
       "<h3>" + esc(s.name) + '</h3><p class="stay-desc">' + esc(s.description) + "</p>" +
       ((s.amenities || []).length ? '<p class="stay-amen">' + esc(amenText(s.amenities)) + "</p>" : "") +
@@ -208,7 +208,7 @@
   function packCard(p) {
     var ds = (p.destinations || []).map(destBySlug).filter(Boolean).map(function (d) { return d.name; });
     return '<article class="pk">' +
-      '<div class="pk-media">' + pic(p.image, "Ilustração: " + p.name, "(max-width:700px) 92vw, 280px") + (p.image ? '<span class="tile-ia">Ilustrativa</span>' : "") + "</div>" +
+      '<div class="pk-media">' + pic(p.image, "" + p.name, "(max-width:700px) 92vw, 280px") + "</div>" +
       '<div class="pk-body"><p class="pk-type">' + esc(PKT[p.type] || p.type) + (ds.length ? " · " + esc(ds.join(", ")) : "") + "</p><h3>" + esc(p.name) + "</h3><p>" + esc(p.description) + "</p>" + inclList(p.included) + "</div>" +
       '<div class="pk-act"><a class="btn btn-navy" href="#pacote-' + esc(p.slug) + '">Solicitar orçamento personalizado</a></div></article>';
   }
@@ -223,11 +223,13 @@
     apply("todos");
   }
 
+  // destinos em destaque na página inicial (ordem de exibição)
+  var HOME_DEST = ["rio-de-janeiro", "fernando-de-noronha", "lencois-maranhenses", "gramado", "minas-gerais", "paris", "dubai", "maldivas"];
   function renderHome() {
-    filterChips($('[data-filter-for="destGridHome"]'), $("#destGridHome"), function () { var f = C.destinations.filter(function (d) { return d.images && d.images[0]; }); return f.length >= 4 ? f : C.destinations.slice(0, 9); }); // na home, só os destaques com foto
+    filterChips($('[data-filter-for="destGridHome"]'), $("#destGridHome"), function () { var f = HOME_DEST.map(destBySlug).filter(function (d) { return d && d.images && d.images[0]; }); return f.length >= 4 ? f : C.destinations.slice(0, 8); }); // na home, só os 8 destaques
     $("#stayCarousel").innerHTML = C.stays.map(stayCard).join("");
     $("#packGridHome").innerHTML = C.packages.slice(0, 4).map(packCard).join("");
-    $("#svcList").innerHTML = C.services.map(function (s) { return "<li><h3>" + esc(s.title) + "</h3><p>" + esc(s.text) + "</p></li>"; }).join("");
+    if ($("#svcList")) $("#svcList").innerHTML = C.services.map(function (s) { return "<li><h3>" + esc(s.title) + "</h3><p>" + esc(s.text) + "</p></li>"; }).join("");
     var t0 = today(), pr = (C.promotions || []).filter(function (p) { return !p.validUntil || p.validUntil >= t0; });
     $("#promocoes").hidden = !pr.length;
     $("#promoList").innerHTML = pr.map(function (p) { return '<article class="promo"><h3>' + esc(p.title) + "</h3><p>" + esc(p.text) + "</p>" + (p.validUntil ? '<p class="note">Válida até ' + esc(fDate(p.validUntil)) + "</p>" : "") + '<a class="btn btn-gold" href="' + (/^#[a-z0-9-]+$/.test(p.link || "") ? esc(p.link) : "#orcamento") + '">Quero saber mais</a></article>'; }).join("");
@@ -498,7 +500,7 @@
     var h = '<div class="rp-route">' +
       (a ? "<div>" + codeSpan(a) + "<small>" + esc(a.label) + "</small></div>" + ICON_PLANE : "<div><small>Destino</small></div><span></span>") +
       '<div class="to">' + codeSpan(b) + "<small>" + esc(b.label) + "</small></div></div>";
-    if (img) h += '<div class="rp-photo">' + pic(img, "Ilustração: " + d.name) + '<span class="ia" style="position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.55);font-size:11px;padding:2px 8px;border-radius:6px">Ilustrativa</span></div>';
+    if (img) h += '<div class="rp-photo">' + pic(img, "" + d.name) + '</div>';
     if (a) h += '<p class="rp-dist">Distância geográfica aproximada: <b>≈ ' + fmtKm(dist) + " km</b></p>" +
       '<p class="rp-small">Medida em linha reta sobre a superfície da Terra. A distância efetiva do voo depende da rota aérea, de conexões e de escalas. A rota no globo é ilustrativa.</p>';
     else if (p && p.access) h += '<p class="rp-small">' + esc(p.access) + "</p>";
@@ -577,12 +579,50 @@
 
   // ---------- janela ----------
   // destinos do "voo" depois da janela (ordem e foto)
-  var WIN_STOPS = [["rio-de-janeiro", "rio-02"], ["paris", "paris-02"], ["dubai", "dubai"], ["lencois-maranhenses", "dunas-02"], ["fernando-de-noronha", "ilha-tropical"]];
+  var WIN_STOPS = [["rio-de-janeiro", "d-rio-de-janeiro"], ["paris", "d-paris"], ["dubai", "d-dubai"], ["lencois-maranhenses", "d-lencois-maranhenses"], ["fernando-de-noronha", "d-fernando-de-noronha"]];
   var winStops = WIN_STOPS.map(function (w) {
     var d = C.destinations.filter(function (x) { return x.slug === w[0]; })[0]; if (!d) return null;
     return { name: d.name, where: d.country === "Brasil" ? d.region + " · Brasil" : d.country, text: d.summary, slug: d.slug, placeId: d.placeId, img: w[1] };
   }).filter(Boolean);
   var win = window.PDWindow ? PDWindow.init({ band: $("#janela"), win: $("#win"), shade: $("#winShade"), full: $("#winFull"), fullImg: $("#winFullImg"), title: $("#winTitle"), fly: $("#fly"), stops: winStops }) : null;
+  // ---------- postais (substituem a janela do avião) ----------
+  (function postcards() {
+    var box = $("#postStack"), txt = $("#postText"); if (!box || !txt || !winStops.length) return;
+    var n = winStops.length, order = winStops.map(function (_, i) { return i; }), ROT = [-2, 5, -7, 9, -11];
+    box.innerHTML = winStops.map(function (st) {
+      return '<div class="post-card"><img src="img/' + esc(st.img) + '-sm.webp" srcset="img/' + esc(st.img) + '-sm.webp 760w, img/' + esc(st.img) + '-lg.webp 1600w" sizes="330px" alt="" loading="lazy" decoding="async"><span>' + esc(st.name) + "</span></div>";
+    }).join("");
+    var cards = [].slice.call(box.children);
+    function lay() {
+      order.forEach(function (ci, pos) { var c = cards[ci]; c.style.zIndex = 10 - pos; c.style.transform = "translate(" + pos * 14 + "px," + pos * 6 + "px) rotate(" + ROT[pos % ROT.length] + "deg)"; c.style.opacity = pos > 3 ? 0 : 1; });
+      var st = winStops[order[0]];
+      txt.innerHTML = '<p class="post-n">' + String(order[0] + 1).padStart(2, "0") + " / " + String(n).padStart(2, "0") + "</p><p class=\"post-where\">" + esc(st.where) + "</p><h3>" + esc(st.name) + "</h3><p>" + esc(st.text) + "</p>" +
+        '<div class="post-act"><a class="btn btn-navy" href="#planejar" data-plan-dest="' + esc(st.placeId) + '">Quero ir pra lá</a><a class="post-more" href="#destino-' + esc(st.slug) + '">Conhecer destino →</a></div>';
+    }
+    function next() {
+      var top = cards[order[0]]; top.style.transform = "translate(420px,-40px) rotate(22deg)"; top.style.opacity = 0; txt.classList.add("sw");
+      setTimeout(function () { order.push(order.shift()); lay(); txt.classList.remove("sw"); }, reduced ? 0 : 450);
+    }
+    lay();
+    box.addEventListener("click", next);
+    box.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); next(); } });
+  })();
+
+  // ---------- clique nos cards da home: a foto cresce e abre a página ----------
+  document.addEventListener("click", function (e) {
+    var t = e.target.closest("#destGridHome .tile, #stayCarousel .stay"); if (!t || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    var a = t.querySelector(".tile-cta") || t.querySelector(".stay-media"), img = t.querySelector("img"); if (!a) return;
+    e.preventDefault();
+    var href = a.getAttribute("href");
+    if (!img || reduced) { location.hash = href; return; }
+    var r = t.getBoundingClientRect(), z = document.createElement("img");
+    z.className = "card-zoom"; z.src = img.currentSrc || img.src; z.alt = "";
+    z.style.cssText = "top:" + r.top + "px;left:" + r.left + "px;width:" + r.width + "px;height:" + r.height + "px";
+    document.body.appendChild(z);
+    requestAnimationFrame(function () { requestAnimationFrame(function () { z.classList.add("full"); }); });
+    setTimeout(function () { location.hash = href; setTimeout(function () { z.classList.add("out"); setTimeout(function () { z.remove(); }, 450); }, 250); }, 600);
+  });
+
   // "Quero ir pra lá": leva ao planejador com o destino já escolhido
   document.addEventListener("click", function (e) {
     var a = e.target.closest("[data-plan-dest]"); if (!a) return;
@@ -692,7 +732,7 @@
       '<section class="page-body light"><div class="wrap detail"><div class="prose"><p class="loc note">' + esc(d.region + " · " + d.country) + " · " + (d.categories || []).map(function (c) { return CAT[c]; }).join(", ") + "</p><p class=\"lead-ink\">" + esc(d.description) + "</p>" +
       "<h2>Atrações</h2><ul class=\"list cols\">" + d.attractions.map(function (a) { return "<li>" + esc(a) + "</li>"; }).join("") + "</ul>" +
       "<h2>Informações úteis</h2><ul class=\"list\">" + (d.tips || []).map(function (a) { return "<li>" + esc(a) + "</li>"; }).join("") + (p && p.airports.length ? "<li>Aeroporto de referência: " + p.airports.map(function (a) { return esc(a.name) + " (" + a.iata + ")"; }).join(", ") + "</li>" : p && p.access ? "<li>" + esc(p.access) + "</li>" : "") + "</ul>" +
-      (imgs.length ? '<div class="gallery">' + imgs.map(function (i) { return "<figure>" + pic(i, "Ilustração: " + d.name, "(max-width:700px) 92vw, 380px") + "<figcaption>Ilustrativa</figcaption></figure>"; }).join("") + '</div><p class="img-note">' + esc(DATA.imageNote) + "</p>" : '<div class="gallery"><figure>' + pic("", "") + "</figure></div>") +
+      (imgs.length ? '<div class="gallery">' + imgs.map(function (i) { return "<figure>" + pic(i, "" + d.name, "(max-width:700px) 92vw, 380px") + "</figure>"; }).join("") + '</div><p class="img-note">' + esc(DATA.imageNote) + "</p>" : '<div class="gallery"><figure>' + pic("", "") + "</figure></div>") +
       (rel.length ? '<h2>Modelos de pacote</h2><div class="pk-list">' + rel.map(packCard).join("") + "</div>" : "") + "</div>" +
       '<aside class="side card"><h3>Viajar para ' + esc(d.name) + '</h3><p class="note">Receba uma cotação com passagens, hospedagem e passeios.</p><a class="btn btn-gold" href="#orcamento" data-prefill-dest="' + esc(d.placeId) + '">Solicitar orçamento</a><button type="button" class="btn btn-line" data-globe-dest="' + esc(d.placeId) + '">Ver no globo</button></aside></div></section>' };
   }
@@ -807,7 +847,7 @@
 
   // ---------- roteador ----------
   var current = { view: "home", hash: "" };
-  var HOME_ANCHORS = { inicio: "hero", planejar: "planejar", passagens: "planejar", explorar: "explorar", resultados: "resultados", janela: "janela" };
+  var HOME_ANCHORS = { inicio: "hero", planejar: "planejar", passagens: "planejar", explorar: "explorar", resultados: "resultados", janela: "postais", postais: "postais" };
   var baseTitle = "Próximo Destino Viagens", baseDesc = $('meta[name="description"]').content;
   function setMeta(title, desc) { document.title = title ? title + " | " + baseTitle : baseTitle + " — O mundo é grande. Seu próximo destino começa aqui."; $('meta[name="description"]').content = desc || baseDesc; }
   function route() {

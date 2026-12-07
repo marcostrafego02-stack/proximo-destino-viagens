@@ -21,7 +21,7 @@
     planejar: "Planejar viagem",
     explorar: "Explore o mundo",
     resultados: "Seu planejamento",
-    janela: "Vista da janela",
+    postais: "Próxima parada",
     promocoes: "Promoções",
     "destinos-home": "Destinos",
     "hospedagens-home": "Hospedagens",

@@ -18,8 +18,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="img/hero-lg.webp" imagesrcset="img/hero-sm.webp 760w, img/hero-lg.webp 1600w" imagesizes="100vw">
-<link rel="stylesheet" href="css/styles.css?v=20261205g">
-<link rel="stylesheet" href="css/flight.css?v=20261205g">
+<link rel="stylesheet" href="css/styles.css?v=20261207a">
+<link rel="stylesheet" href="css/flight.css?v=20261207a">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"TravelAgency","name":"Próximo Destino Viagens","slogan":"O mundo é grande. Seu próximo destino começa aqui.","logo":"img/logo.webp"}</script>
 </head>
 <body class="is-loading">
@@ -255,31 +255,20 @@
     </div>
   </section>
 
-  <!-- JANELA DO AVIÃO -->
-  <section class="win-band" id="janela" aria-labelledby="winTitle">
-    <div class="win-sticky">
-      <div class="cabin" aria-hidden="true">
-        <div class="cabin-light"></div>
+  <!-- POSTAIS: PRÓXIMA PARADA -->
+  <section class="post-band" id="postais" aria-labelledby="poTitle">
+    <div class="wrap">
+      <div class="post-head">
+        <div><p class="post-kick">Próxima parada</p><h2 id="poTitle">Para onde vamos<br>agora?</h2></div>
+        <p>Cinco lugares para começar a sonhar. Escolha um e a gente monta a viagem.</p>
       </div>
-      <div class="win" id="win" aria-hidden="true">
-        <div class="win-clip">
-          <div class="win-view"><img id="winImg" src="img/nuvens-douradas-lg.webp" alt="" loading="lazy" decoding="async"></div>
-          <div class="win-glow"></div>
-          <div class="win-shade" id="winShade"><span class="win-handle"></span></div>
-          <div class="win-glass"></div>
+      <div class="post-grid">
+        <div class="post-text" id="postText" aria-live="polite"></div>
+        <div>
+          <div class="post-stack" id="postStack" role="button" tabindex="0" aria-label="Ver o próximo postal"></div>
+          <p class="post-hint">Clique no postal para ver o próximo</p>
         </div>
-        <div class="win-frame"></div>
       </div>
-      <div class="fly" id="fly">
-        <div class="fly-move" aria-hidden="true"><div class="fly-slides"></div></div>
-        <div class="fly-wisps" aria-hidden="true"></div>
-        <div class="fly-shade" aria-hidden="true"></div>
-        <div class="fly-texts"></div>
-        <div class="fly-curtain" aria-hidden="true"></div>
-        <div class="fly-bar" aria-hidden="true"></div>
-      </div>
-      <div class="win-full" id="winFull" aria-hidden="true"><img id="winFullImg" src="img/nuvens-douradas-lg.webp" alt="" loading="lazy" decoding="async"></div>
-      <h2 class="win-title" id="winTitle">Toda grande história começa com um novo destino.</h2>
     </div>
   </section>
 
@@ -297,7 +286,7 @@
       </div>
       <div class="filters" role="group" aria-label="Filtrar destinos" data-filter-for="destGridHome"></div>
       <div class="mosaic" id="destGridHome" aria-live="polite"></div>
-      <p class="img-note">Fotografias do site são ilustrações geradas por IA e não comprovam a aparência real dos locais.</p>
+      <p class="img-note">As fotos do site são ilustrações geradas por IA e não comprovam a aparência real dos locais.</p>
     </div>
   </section>
 
@@ -326,15 +315,29 @@
     </div>
   </section>
 
-  <!-- INSTITUCIONAL -->
-  <section class="about-band dark" id="institucional" aria-labelledby="abTitle">
-    <div class="wrap">
-      <h2 id="abTitle" class="statement">Você escolhe o destino. Nós ajudamos a planejar o caminho.</h2>
-      <div class="about-row">
-        <p class="lead">A Próximo Destino Viagens organiza viagens a partir do que você imagina: o destino, o ritmo, o conforto e o orçamento.</p>
-        <a href="#sobre" class="btn btn-ghost">Conheça a agência</a>
+  <!-- SOBRE NÓS -->
+  <section class="about2" id="institucional" aria-labelledby="abTitle">
+    <div class="wrap about2-grid">
+      <figure class="about2-photo">
+        <div class="about2-frame">
+          <img src="img/fundadores.webp" alt="Carlos Magno e Thaís, fundadores da Próximo Destino Viagens" loading="lazy" decoding="async" onerror="this.remove()">
+          <div class="about2-empty" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="5" width="18" height="15" rx="3"/><circle cx="12" cy="12.5" r="3.5"/><path d="M8 5l1.5-2h5L16 5"/></svg><b>Foto em breve</b></div>
+        </div>
+        <figcaption class="about2-cap"><strong>Carlos Magno &amp; Thaís</strong><span>Fundadores</span></figcaption>
+      </figure>
+      <div class="about2-text">
+        <p class="about2-kick">Sobre nós</p>
+        <h2 id="abTitle">Uma agência nova, feita com fé e cuidado</h2>
+        <p>A Próximo Destino Viagens nasceu do sonho de Carlos Magno e Thaís: ajudar pessoas a realizarem viagens bem planejadas, com atendimento de perto e sem complicação.</p>
+        <p>Estamos começando agora, e fazemos questão de começar do jeito certo: com honestidade, transparência e Deus à frente de tudo. Cada viagem é uma bênção, e tratamos cada cliente como gostaríamos de ser tratados.</p>
+        <blockquote>“Entrega o teu caminho ao Senhor.”<cite>Salmos 37:5</cite></blockquote>
+        <ul class="about2-vals">
+          <li><b>Fé</b><span>Deus à frente de cada passo da nossa história.</span></li>
+          <li><b>Cuidado</b><span>Atendimento próximo, do primeiro contato ao embarque.</span></li>
+          <li><b>Transparência</b><span>Cotação clara antes de qualquer decisão.</span></li>
+        </ul>
+        <div class="about2-act"><a href="#contato" class="btn btn-navy">Fale com a gente</a><a href="#sobre" class="about2-more">Conheça a agência →</a></div>
       </div>
-      <ul class="svc" id="svcList"></ul>
     </div>
   </section>
 
@@ -382,12 +385,11 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="js/config.js?v=20261205g"></script>
-<script src="js/data.js?v=20261205g"></script>
-<script src="js/globe.js?v=20261205g"></script>
-<script src="js/window-scene.js?v=20261205g"></script>
-<script src="js/app.js?v=20261205g"></script>
-<script src="js/flight.js?v=20261205g"></script>
-<script src="js/hero-slides.js?v=20261205g"></script>
+<script src="js/config.js?v=20261207a"></script>
+<script src="js/data.js?v=20261207a"></script>
+<script src="js/globe.js?v=20261207a"></script>
+<script src="js/app.js?v=20261207a"></script>
+<script src="js/flight.js?v=20261207a"></script>
+<script src="js/hero-slides.js?v=20261207a"></script>
 </body>
 </html>
