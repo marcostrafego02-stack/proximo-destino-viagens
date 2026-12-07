@@ -799,3 +799,69 @@ html,body{overflow-x:clip}
   .about2-vals li{background:none;border:0;border-bottom:1px solid #efe6d8;border-radius:0;padding:12px 0;display:flex;gap:10px;align-items:baseline}
   .about2-vals b{margin:0;min-width:104px}
 }
+
+/* =========================================================================
+   Responsivo: ajustes por tamanho de tela (celular, tablet, notebook)
+   ========================================================================= */
+/* título que recebe o foco ao trocar de página: sem moldura */
+h1[tabindex="-1"]:focus,h1[tabindex="-1"]:focus-visible{outline:none}
+/* nenhum texto de card abaixo de 12px */
+#destGridHome .tile-loc,#stayCarousel .stay-cat{font-size:12px}
+
+/* Sobre nós: valores em lista quando a coluna fica estreita */
+@media (max-width:1180px){
+  .about2-grid{gap:48px}
+  .about2-vals{grid-template-columns:1fr;gap:0;margin:22px 0 28px;border-top:1px solid #efe6d8}
+  .about2-vals li{background:none;border:0;border-bottom:1px solid #efe6d8;border-radius:0;padding:12px 0;display:flex;gap:12px;align-items:baseline}
+  .about2-vals b{margin:0;min-width:110px}
+}
+/* tablet: foto do Sobre nós com tamanho limitado */
+@media (max-width:860px){
+  .about2-photo{max-width:460px;width:100%;margin:0 auto}
+}
+
+/* Destinos da home no tablet: 3 colunas */
+@media (min-width:761px) and (max-width:1023px){
+  #destGridHome.mosaic{grid-template-columns:repeat(3,1fr)}
+}
+
+/* Celular */
+@media (max-width:760px){
+  /* filtros em uma linha que desliza para o lado */
+  .filters{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-left:calc(-1 * max(3vw,16px));margin-right:calc(-1 * max(3vw,16px));padding-left:max(3vw,16px);padding-right:max(3vw,16px)}
+  .filters::-webkit-scrollbar{display:none}
+  .filters .chip{flex:0 0 auto;white-space:nowrap}
+
+  /* página Destinos: grade de 2 colunas, cards baixos */
+  .zone .mosaic,.matches .mosaic,.detail .mosaic{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:auto;gap:10px}
+  .zone .mosaic .tile,.matches .mosaic .tile,.detail .mosaic .tile{aspect-ratio:3/4!important;min-height:0;border-radius:14px}
+  .zone .mosaic .tile-body,.matches .mosaic .tile-body,.detail .mosaic .tile-body{padding:12px}
+  .zone .mosaic .tile h3,.matches .mosaic .tile h3,.detail .mosaic .tile h3{font-size:17px;line-height:1.15;max-width:none}
+  .zone .mosaic .tile-loc,.matches .mosaic .tile-loc,.detail .mosaic .tile-loc{font-size:12px}
+  .zone .mosaic .tile-sum,.zone .mosaic .tile-ia,.zone .mosaic .tile-tag,
+  .matches .mosaic .tile-sum,.matches .mosaic .tile-tag,.detail .mosaic .tile-sum,.detail .mosaic .tile-tag{display:none}
+  .zone .mosaic .tile-cta,.matches .mosaic .tile-cta,.detail .mosaic .tile-cta{position:absolute;inset:0;margin:0;padding:0;opacity:0;border-radius:inherit;z-index:3}
+  .zone{margin-bottom:28px}
+  .zone-h{font-size:22px;margin-bottom:12px}
+
+  /* filtros de comodidades: pílulas menores */
+  #stFilters fieldset{gap:6px}
+  #stFilters .pill{min-height:36px;padding:6px 10px;font-size:13px;gap:6px}
+  #stFilters .pill input{width:16px;height:16px}
+  /* página Hospedagens: 2 colunas */
+  .stays{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px}
+  .stays .stay h3{font-size:16px}
+  .stays .stay-desc,.stays .stay-amen{display:none}
+
+  /* pacotes em qualquer página: linhas compactas */
+  .pk-list .pk{grid-template-columns:96px minmax(0,1fr);gap:14px;padding:16px 0;align-items:start}
+  .pk-list .pk-media{aspect-ratio:1;border-radius:12px}
+  .pk-list .pk-body h3{font-size:18px;line-height:1.2;margin:0 0 4px}
+  .pk-list .pk-type{font-size:12px;margin-bottom:4px}
+  .pk-list .pk-body>p:not(.pk-type),.pk-list .pk-body .note,.pk-list .pk-body ul{display:none}
+  .pk-list .pk-act{grid-column:2}
+  .pk-list .pk-act .btn{min-height:38px;padding:8px 14px;font-size:13px;width:auto}
+
+  /* Sobre nós: legenda abaixo da foto, sem cobrir o aviso */
+  .about2-cap{position:relative;left:auto;bottom:auto;display:inline-block;margin:-22px 0 0 14px}
+}
