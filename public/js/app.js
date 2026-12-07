@@ -80,7 +80,7 @@
       place(1);
       setTimeout(go, 450);
     }
-    $("#plSkip").addEventListener("click", function () { finish(true); });
+    if ($("#plSkip")) $("#plSkip").addEventListener("click", function () { finish(true); });
     if (seen || reduced) { place(1); setTimeout(function () { finish(true); }, 150); return; }
     var assets = [window.innerWidth < 760 ? "img/hero-sm.webp" : "img/hero-lg.webp", "img/logo.webp"], done = 0, total = assets.length + 1;
     function tick() { done++; real = done / total; }

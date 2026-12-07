@@ -745,3 +745,57 @@ body.lock .hdr{background:rgba(5,35,67,.97)}
   .about2-vals{grid-template-columns:1fr}
   .about2-cap{left:12px}
 }
+
+/* =========================================================================
+   Celular: página mais compacta e sem rolagem para os lados
+   ========================================================================= */
+html,body{overflow-x:clip}
+.post-band{overflow:hidden}
+@media (max-width:760px){
+  /* planejador: abas menores para caberem melhor */
+  .tabs button{padding:10px 12px;font-size:14px;min-height:42px}
+
+  /* postais: pilha menor, em cima do texto */
+  .post-band{padding:56px 0 48px}
+  .post-head{margin-bottom:8px}
+  .post-head p:last-child{display:none}
+  .post-grid{min-height:0;gap:8px}
+  .post-grid>div:last-child{order:-1}
+  .post-stack{height:330px}
+  .post-card{width:210px;height:270px;margin:-135px 0 0 -115px;padding:8px 8px 36px}
+  .post-card span{bottom:9px;font-size:14px}
+  .post-hint{margin-top:0}
+  .post-text h3{font-size:36px}
+  .post-n{margin-bottom:8px}
+
+  /* destinos da home */
+  #destinos-home .sec-head{margin-bottom:18px}
+  #destGridHome.mosaic{gap:10px}
+  #destGridHome .tile-body{padding:12px}
+  #destGridHome .tile h3{font-size:17px}
+
+  /* hospedagens */
+  #hospedagens-home{padding-top:56px;padding-bottom:56px}
+  #stayCarousel .stay{flex-basis:220px;width:220px;min-width:220px;height:260px}
+
+  /* pacotes da home: linhas compactas, foto pequena ao lado */
+  #packGridHome .pk{grid-template-columns:104px minmax(0,1fr);gap:14px;padding:16px 0;align-items:start}
+  #packGridHome .pk-media{aspect-ratio:1;border-radius:12px}
+  #packGridHome .pk-body h3{font-size:18px;line-height:1.2;margin:0 0 4px}
+  #packGridHome .pk-type{font-size:12px;margin-bottom:4px}
+  #packGridHome .pk-body>p:not(.pk-type),#packGridHome .pk-body .note,#packGridHome .pk-body ul{display:none}
+  #packGridHome .pk-act{grid-column:2}
+  #packGridHome .pk-act .btn{min-height:38px;padding:8px 14px;font-size:13px;width:auto}
+
+  /* sobre nós: foto menor e valores em lista */
+  .about2{padding:56px 0}
+  .about2-grid{gap:28px}
+  .about2-frame{aspect-ratio:4/3}
+  .about2-cap{left:12px;bottom:12px;padding:10px 14px}
+  .about2 h2{margin-bottom:16px}
+  .about2-text>p:not([class]){font-size:16px;line-height:1.6}
+  .about2 blockquote{margin:20px 0;font-size:17px}
+  .about2-vals{gap:0;margin:20px 0 24px;border-top:1px solid #efe6d8}
+  .about2-vals li{background:none;border:0;border-bottom:1px solid #efe6d8;border-radius:0;padding:12px 0;display:flex;gap:10px;align-items:baseline}
+  .about2-vals b{margin:0;min-width:104px}
+}
