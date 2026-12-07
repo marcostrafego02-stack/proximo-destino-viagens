@@ -641,3 +641,107 @@ body.lock .hdr{background:rgba(5,35,67,.97)}
 .zone-h{display:flex;align-items:baseline;gap:12px;margin:0 0 18px;font-size:clamp(24px,2.6vw,32px);color:var(--navy);padding-bottom:10px;border-bottom:1px solid var(--line)}
 .zone-h small{font-size:14px;font-weight:600;color:var(--muted)}
 .cabin{background-color:#b9b2a6}
+
+/* =========================================================================
+   Ajustes de dez/2026: home mais enxuta, postais e "Sobre nós"
+   ========================================================================= */
+/* Destinos da home: 8 cards iguais; detalhes aparecem ao passar o mouse */
+#destinos-home .filters{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+#destinos-home .filters::-webkit-scrollbar{display:none}
+#destinos-home .filters .chip{white-space:nowrap;flex:0 0 auto}
+#destGridHome.mosaic{grid-template-columns:repeat(4,1fr);grid-auto-rows:210px;gap:12px}
+#destGridHome .tile{grid-column:auto!important;grid-row:auto!important;cursor:pointer;border-radius:16px;overflow:hidden}
+#destGridHome .tile .tile-media img{transition:transform .5s ease}
+#destGridHome .tile-ia,#destGridHome .tile-tag{display:none}
+#destGridHome .tile-body{padding:16px}
+#destGridHome .tile h3{font-size:20px;line-height:1.15;margin:2px 0 0}
+#destGridHome .tile-loc{font-size:11px;opacity:.85;margin:0}
+#destGridHome .tile-sum,#destGridHome .tile-cta{max-height:0;opacity:0;overflow:hidden;margin:0;transition:max-height .3s ease,opacity .3s ease,margin .3s ease}
+@media (hover:hover){
+  #destGridHome .tile:hover .tile-media img{transform:scale(1.06)}
+  #destGridHome .tile:hover .tile-sum{max-height:60px;opacity:1;margin-top:6px}
+  #destGridHome .tile:hover .tile-cta{max-height:40px;opacity:1;margin-top:10px}
+}
+@media (max-width:760px){#destGridHome.mosaic{grid-template-columns:repeat(2,1fr);grid-auto-rows:180px}}
+
+/* Hospedagens da home: foto inteira com nome por cima */
+#hospedagens-home{padding-top:72px;padding-bottom:72px}
+#hospedagens-home .stay-grid{align-items:center}
+#hospedagens-home .stay-kinds{display:none}
+#hospedagens-home .stay-intro h2{font-size:clamp(28px,3vw,40px);line-height:1.1}
+#stayCarousel{scrollbar-width:none;gap:14px}
+#stayCarousel::-webkit-scrollbar{display:none}
+#stayCarousel .stay{position:relative;flex:0 0 250px;width:250px;min-width:250px;height:300px;border-radius:16px;overflow:hidden;cursor:pointer;padding:18px;background:none;display:flex;flex-direction:column;justify-content:flex-end}
+#stayCarousel .stay-media{display:block;position:absolute;inset:0;margin:0;height:100%;border-radius:0}
+#stayCarousel .stay-media img{width:100%;height:100%;object-fit:cover;transition:transform .5s ease;aspect-ratio:auto}
+#stayCarousel .stay-media::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(4,18,40,.88) 0%,rgba(4,18,40,.35) 45%,transparent 70%)}
+#stayCarousel .tile-ia,#stayCarousel .stay-amen,#stayCarousel .stay>.link-arrow{display:none}
+#stayCarousel .stay>p,#stayCarousel .stay>h3{position:relative;z-index:2;pointer-events:none}
+#stayCarousel .stay-cat{font-size:11px;margin:0;opacity:.85}
+#stayCarousel .stay h3{font-size:20px;margin:2px 0 0;color:#fff}
+#stayCarousel .stay-desc{max-height:0;opacity:0;overflow:hidden;margin:0;padding:0;font-size:13px;color:#fff;transition:max-height .3s ease,opacity .3s ease,margin .3s ease}
+@media (hover:hover){
+  #stayCarousel .stay:hover .stay-media img{transform:scale(1.06)}
+  #stayCarousel .stay:hover .stay-desc{max-height:70px;opacity:1;margin-top:6px}
+}
+
+/* Foto que cresce ao clicar num card */
+.card-zoom{position:fixed;z-index:999;object-fit:cover;border-radius:16px;transition:all .55s cubic-bezier(.7,0,.2,1);pointer-events:none}
+.card-zoom.full{top:0!important;left:0!important;width:100vw!important;height:100vh!important;border-radius:0}
+.card-zoom.out{opacity:0;transition:opacity .4s ease}
+
+/* Postais: próxima parada */
+.post-band{background:#f4ecdf;color:#1d2a3a;padding:88px 0}
+.post-head{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:32px}
+.post-head p:last-child{max-width:340px;color:#5d6875;margin:0;font-size:15px}
+.post-kick,.about2-kick{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#b4612f;font-weight:700;margin:0 0 8px}
+.post-band h2{font-size:clamp(30px,3.4vw,46px);line-height:1.05;margin:0;color:var(--navy)}
+.post-grid{display:grid;grid-template-columns:1fr 1.1fr;gap:40px;align-items:center;min-height:520px}
+.post-text>*{transition:opacity .35s ease,transform .35s ease}
+.post-text.sw>*{opacity:0;transform:translateY(10px)}
+.post-n{opacity:.5;font-size:13px;letter-spacing:.1em;margin:0 0 14px}
+.post-where{color:#b4612f;font-weight:600;font-size:14px;margin:0 0 6px}
+.post-text h3{font-size:clamp(40px,5vw,64px);line-height:1;margin:0 0 12px;color:var(--navy)}
+.post-text>p:not([class]){color:#3a4656;max-width:400px;margin:0 0 22px}
+.post-act{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.post-more{color:var(--navy);font-weight:700;font-size:14px;text-decoration:none}
+.post-stack{position:relative;height:480px;cursor:pointer;outline-offset:8px}
+.post-card{position:absolute;left:50%;top:50%;width:330px;height:420px;margin:-210px 0 0 -165px;background:#fff;padding:12px 12px 48px;border-radius:6px;box-shadow:0 22px 45px rgba(60,35,20,.28);transition:transform .8s cubic-bezier(.6,0,.2,1),opacity .5s}
+.post-card img{width:100%;height:100%;object-fit:cover;border-radius:3px;display:block}
+.post-card span{position:absolute;left:0;right:0;bottom:14px;text-align:center;color:var(--navy);font-weight:700;font-size:16px;font-family:"Brush Script MT","Segoe Script",cursive}
+.post-hint{text-align:center;font-size:12px;color:#8a7457;margin:8px 0 0}
+@media (max-width:860px){
+  .post-head{flex-direction:column;align-items:flex-start}
+  .post-grid{grid-template-columns:1fr;gap:28px}
+  .post-stack{height:400px}
+  .post-card{width:260px;height:340px;margin:-170px 0 0 -130px}
+}
+
+/* Sobre nós */
+.about2{background:#fbf8f3;color:#1d2a3a;padding:110px 0;border-top:1px solid #efe6d8}
+.about2-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:72px;align-items:center}
+.about2-photo{position:relative;margin:0}
+.about2-frame{position:relative;aspect-ratio:4/5;border-radius:24px;overflow:hidden;background:#efe6d8;border:2px dashed #d6c4a6}
+.about2-frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
+.about2-frame:has(img){border:0;box-shadow:0 30px 60px rgba(60,40,20,.18)}
+.about2-empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#8a7457}
+.about2-empty svg{width:44px;height:44px;opacity:.7}
+.about2-cap{position:absolute;left:-18px;bottom:36px;z-index:2;background:#fff;border-radius:16px;padding:14px 18px;box-shadow:0 14px 34px rgba(0,0,0,.12)}
+.about2-cap strong{display:block;font-size:16px;color:var(--navy)}
+.about2-cap span{font-size:12px;color:#b4612f;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.about2 h2{font-size:clamp(32px,3.4vw,48px);line-height:1.08;margin:0 0 22px;color:var(--navy)}
+.about2-text>p:not([class]){font-size:17px;line-height:1.65;margin:0 0 16px;color:#3a4656}
+.about2 blockquote{margin:26px 0;padding:4px 0 4px 20px;border-left:3px solid var(--gold-2);font-size:19px;font-style:italic;color:var(--navy)}
+.about2 blockquote cite{display:block;font-style:normal;font-size:13px;color:#8a7457;margin-top:6px}
+.about2-vals{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:28px 0 32px}
+.about2-vals li{background:#fff;border-radius:16px;padding:18px;border:1px solid #f0e7da}
+.about2-vals b{display:block;color:var(--navy);margin-bottom:4px;font-size:15px}
+.about2-vals span{font-size:13px;color:#5d6875;line-height:1.45}
+.about2-act{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.about2-more{color:var(--navy);font-weight:700;font-size:14px;text-decoration:none}
+@media (max-width:860px){
+  .about2{padding:72px 0}
+  .about2-grid{grid-template-columns:1fr;gap:40px}
+  .about2-vals{grid-template-columns:1fr}
+  .about2-cap{left:12px}
+}
