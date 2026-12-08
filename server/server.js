@@ -221,7 +221,10 @@ function serveStatic(req, res, pathname) {
   const file = path.normalize(path.join(PUBLIC, rel));
   if (!file.startsWith(PUBLIC + path.sep)) return send(res, 403, { erro: "Proibido" });
   fs.stat(file, (err, st) => {
-    if (err || !st.isFile()) return send(res, 404, "<!doctype html><meta charset=utf-8><title>404</title><p>Página não encontrada. <a href='/'>Início</a></p>", "text/html; charset=utf-8");
+    if (err || !st.isFile()) {
+      // página de erro da marca (public/404.html); se faltar, um aviso simples
+      return fs.readFile(path.join(PUBLIC, "404.html"), (e2, buf) => send(res, 404, e2 ? "<!doctype html><meta charset=utf-8><title>404</title><p>Página não encontrada. <a href='/'>Início</a></p>" : buf.toString("utf8").replace(/<script>[\s\S]*?<\/script>/, '<base href="/">'), "text/html; charset=utf-8"));
+    }
     const ext = path.extname(file).toLowerCase();
     const cache = /\.(webp|png|jpe?g|svg|ico)$/.test(ext) ? "public, max-age=2592000" : ext === ".html" ? "no-cache" : "public, max-age=3600";
     if (rel === "/index.html") { db.stats.pageViews++; saveDb(); }

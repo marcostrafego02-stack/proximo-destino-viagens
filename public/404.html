@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Página não encontrada — Próximo Destino Viagens</title>
+<meta name="robots" content="noindex">
+<script>
+  // O site pode estar na raiz do domínio ou numa subpasta (GitHub Pages): descobre a base para os links.
+  (function () {
+    var m = location.pathname.match(/^\/proximo-destino-viagens\//);
+    var b = document.createElement("base"); b.href = m ? m[0] : "/";
+    document.head.appendChild(b);
+  })();
+</script>
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--navy:#052343;--navy-3:#03172d;--gold:#EFC36B;--gold-2:#d9a845;--sand:#f4ecdf;--ink:#0d1b2e;--muted:#5d6875}
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{font:16px/1.55 Manrope,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--sand);min-height:100vh;display:flex;flex-direction:column}
+  a{color:inherit}
+  .top{background:var(--navy);padding:14px max(5vw,20px)}
+  .top a{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:#fff;font-weight:800;font-size:16px}
+  .top img{width:38px;height:38px;border-radius:50%}
+  .top small{display:block;color:var(--gold);font-weight:600;font-size:12px;line-height:1}
+  main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:center;max-width:1120px;width:100%;margin:0 auto;padding:64px max(5vw,20px)}
+  .art{position:relative;aspect-ratio:1/1;max-width:440px;width:100%;justify-self:center}
+  .art svg{width:100%;height:100%;display:block}
+  .plane{transform-box:fill-box;transform-origin:center;animation:drift 4s ease-in-out infinite}
+  @keyframes drift{0%,100%{transform:translate(0,0) rotate(-8deg)}50%{transform:translate(6px,-10px) rotate(-3deg)}}
+  .code{font-size:13px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#b4612f;margin:0 0 10px}
+  h1{font-size:clamp(34px,4.4vw,54px);line-height:1.05;margin:0 0 16px;color:var(--navy);text-wrap:balance}
+  .lead{font-size:18px;color:#3a4656;margin:0 0 28px;max-width:30em}
+  .act{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:34px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 24px;border-radius:999px;font-weight:700;font-size:15px;text-decoration:none}
+  .btn.navy{background:var(--navy);color:#fff}
+  .btn.line{border:1.5px solid var(--navy);color:var(--navy)}
+  .btn:focus-visible{outline:3px solid var(--gold-2);outline-offset:3px}
+  .sug p{margin:0 0 10px;font-size:14px;font-weight:600;color:var(--muted)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}
+  .chips a{display:inline-flex;min-height:40px;align-items:center;padding:8px 16px;border-radius:999px;background:#fff;border:1px solid #e8dcc8;text-decoration:none;font-weight:600;font-size:14px;color:var(--navy)}
+  .chips a:hover{border-color:var(--gold-2)}
+  footer{background:var(--navy-3);color:#c9d3e0;text-align:center;font-size:13px;padding:18px 20px}
+  @media (max-width:760px){
+    main{grid-template-columns:1fr;gap:20px;padding:32px 20px 48px;text-align:left}
+    .art{max-width:240px}
+    .lead{font-size:16px}
+    .act .btn{flex:1 1 auto}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+  <header class="top">
+    <a href="./#inicio"><img src="img/logo.webp" alt="" width="38" height="38"><span>Próximo Destino<small>Viagens</small></span></a>
+  </header>
+
+  <main>
+    <div class="art" aria-hidden="true">
+      <svg viewBox="0 0 400 400">
+        <circle cx="200" cy="200" r="170" fill="#fff"/>
+        <circle cx="200" cy="200" r="170" fill="none" stroke="#e8dcc8" stroke-width="2"/>
+        <!-- rota tracejada que se perde -->
+        <path d="M70 290 C 120 200, 170 330, 220 240 S 300 150, 330 120" fill="none" stroke="#d9a845" stroke-width="4" stroke-dasharray="2 14" stroke-linecap="round"/>
+        <circle cx="70" cy="290" r="9" fill="#052343"/>
+        <!-- ponto de interrogação no destino -->
+        <circle cx="300" cy="250" r="34" fill="#f4ecdf"/>
+        <text x="300" y="264" text-anchor="middle" font-family="Manrope, sans-serif" font-size="40" font-weight="800" fill="#b4612f">?</text>
+        <!-- avião -->
+        <g transform="translate(318 104)"><g class="plane">
+          <path d="M-34 4 L30 -6 Q40 -7 40 0 Q40 7 30 6 L-34 -4 Z" fill="#052343"/>
+          <path d="M2 0 L-14 -30 L-4 -30 L18 0 L-4 30 L-14 30 Z" fill="#052343"/>
+          <path d="M-28 0 L-38 -14 L-32 -14 L-20 0 L-32 14 L-38 14 Z" fill="#052343"/>
+        </g></g>
+        <!-- nuvens -->
+        <g fill="#f4ecdf"><ellipse cx="110" cy="130" rx="40" ry="14"/><ellipse cx="135" cy="120" rx="26" ry="16"/><ellipse cx="250" cy="330" rx="36" ry="12"/></g>
+      </svg>
+    </div>
+
+    <div>
+      <p class="code">Erro 404</p>
+      <h1>Esse destino saiu da rota</h1>
+      <p class="lead">A página que você procura não existe ou mudou de endereço. Mas não se preocupe: ainda há muitos lugares esperando por você.</p>
+      <div class="act">
+        <a class="btn navy" href="./#inicio">Voltar ao início</a>
+        <a class="btn line" href="./#planejar">Planejar minha viagem</a>
+      </div>
+      <nav class="sug" aria-label="Sugestões">
+        <p>Ou vá direto para:</p>
+        <ul class="chips">
+          <li><a href="./#destinos">Todos os destinos</a></li>
+          <li><a href="./#pacotes">Pacotes</a></li>
+          <li><a href="./#hospedagens">Hospedagens</a></li>
+          <li><a href="./#contato">Contato</a></li>
+        </ul>
+      </nav>
+    </div>
+  </main>
+
+  <footer>© Próximo Destino Viagens</footer>
+</body>
+</html>
