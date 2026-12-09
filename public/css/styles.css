@@ -889,3 +889,115 @@ h1[tabindex="-1"]:focus,h1[tabindex="-1"]:focus-visible{outline:none}
   .nf-act .btn{flex:1 1 auto}
 }
 @media (prefers-reduced-motion:reduce){.nf-plane{animation:none}}
+
+/* =========================================================================
+   Rotas pontilhadas com aviões no fundo (postais e vitrine de destinos)
+   ========================================================================= */
+.routes-bg{position:absolute;inset:0;pointer-events:none;z-index:0}
+.routes-bg svg{width:100%;height:100%;display:block}
+.routes-bg .rt{fill:none;stroke:var(--navy);stroke-opacity:.2;stroke-width:2;stroke-dasharray:1 9;stroke-linecap:round;animation:rtFlow 3s linear infinite}
+.routes-bg .rt-stop{fill:var(--gold)}
+.routes-bg .rt-plane{fill:var(--navy);fill-opacity:.5}
+@keyframes rtFlow{to{stroke-dashoffset:-20}}
+.post-band,.dshow{position:relative}
+.post-band>.wrap,.dshow>.wrap{position:relative;z-index:1}
+
+/* Postais: mais conteúdo no computador (destinos, informações rápidas e link) */
+.post-extra{display:none}
+@media (min-width:1024px){
+  .post-head{display:block}
+  .post-band h2{font-size:clamp(44px,4.2vw,60px);line-height:1.02}
+  .post-head p:last-child{max-width:520px;margin-top:14px;font-size:17px}
+  .post-stack{transform:scale(1.14)}
+  .post-extra{display:block;margin-top:28px;max-width:470px}
+}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 26px}
+.facts>div{background:rgba(255,255,255,.6);border:1px solid rgba(5,35,67,.1);border-radius:14px;padding:12px 14px}
+.facts>div.wide{grid-column:1/-1}
+.facts small{display:block;font-size:12px;font-weight:600;color:#b4612f;margin-bottom:3px}
+.facts b{font-size:15px;color:var(--navy);line-height:1.35}
+.post-pick-l{font-size:13px;color:#6b6255;margin:0 0 10px}
+.post-pick{display:flex;flex-wrap:wrap;gap:8px}
+.pick{font:600 14px var(--font,inherit);border:1px solid rgba(5,35,67,.2);background:transparent;color:var(--navy);border-radius:999px;padding:9px 16px;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.pick:hover{background:rgba(5,35,67,.06)}
+.pick[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.pick:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.post-all{display:inline-flex;align-items:center;gap:8px;margin-top:20px;font-weight:700;font-size:15px;color:var(--navy);text-decoration:none;border-bottom:2px solid var(--gold);padding-bottom:3px;transition:gap .2s}
+.post-all:hover{gap:12px}
+
+/* =========================================================================
+   Vitrine "Escolha sua próxima parada" (página Destinos, todos os destinos)
+   ========================================================================= */
+.dshow{background:#f4ecdf;color:#1d2a3a;padding:88px 0 96px;overflow:hidden}
+.dshow h2{font-size:clamp(34px,4.2vw,58px);line-height:1.02;margin:0 0 12px;color:var(--navy)}
+.dshow .lead{font-size:17px;color:#5d6875;max-width:560px;margin:0}
+.ds-zones{display:flex;flex-wrap:wrap;gap:6px;margin:30px 0 0}
+.ds-zone{font:600 13px var(--font,inherit);border:0;background:transparent;color:#5d6875;padding:8px 12px;border-radius:999px;cursor:pointer}
+.ds-zone[aria-pressed=true]{background:rgba(5,35,67,.08);color:var(--navy)}
+.ds-zone:focus-visible{outline:3px solid var(--gold)}
+.ds-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center;margin-top:36px}
+.ds-n{font-size:13px;color:#8a7f70;margin:0 0 10px;display:flex;align-items:center;gap:12px}
+.ds-bar{flex:0 0 120px;height:3px;background:rgba(5,35,67,.12);border-radius:3px;overflow:hidden}
+.ds-bar i{display:block;height:100%;background:var(--gold);transition:width .4s}
+.ds-text h3{font-size:clamp(38px,4.6vw,60px);line-height:1.02;margin:6px 0 12px;color:var(--navy)}
+.ds-text>p:not([class]){font-size:16px;color:#3a4656;max-width:440px;margin:0 0 22px}
+.ds-text .facts{margin:26px 0 0;max-width:470px}
+.ds-text>*{transition:opacity .35s ease,transform .35s ease}
+.ds-text.sw>*{opacity:0;transform:translateY(10px)}
+.ds-stage{position:relative;height:520px}
+.ds-stack{position:absolute;inset:0;cursor:pointer;outline-offset:8px}
+.ds-stack .post-card{will-change:transform}
+.ds-arrows{position:absolute;right:0;bottom:0;display:flex;gap:8px;z-index:12}
+.ds-arrow{width:48px;height:48px;border-radius:50%;border:1px solid rgba(5,35,67,.2);background:#fff;color:var(--navy);font-size:20px;cursor:pointer}
+.ds-arrow:focus-visible{outline:3px solid var(--gold)}
+.ds-picks{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 12px;margin-top:40px;scroll-snap-type:x proximity}
+.ds-pick{flex:none;scroll-snap-align:center;display:flex;align-items:center;gap:8px;font:600 14px var(--font,inherit);border:1px solid rgba(5,35,67,.18);background:rgba(255,255,255,.5);color:var(--navy);border-radius:999px;padding:5px 14px 5px 5px;cursor:pointer}
+.ds-pick img,.ds-pick .ds-dot{width:30px;height:30px;border-radius:50%;object-fit:cover;background:#e8dcc8}
+.ds-pick[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.ds-pick:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.ds-stack .post-card .placeholder{height:100%}
+@media (max-width:860px){
+  .dshow{padding:56px 0 56px}
+  .ds-grid{grid-template-columns:1fr;gap:20px}
+  .ds-stage{height:420px}
+}
+
+/* =========================================================================
+   Entrada do hero: as nuvens se abrem e o título cai no lugar
+   ========================================================================= */
+.hero-clouds{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden;display:none}
+.hero-clouds i{position:absolute;top:-10%;bottom:-10%;width:62%;filter:blur(6px);background:radial-gradient(closest-side,#fff 60%,rgba(255,255,255,0)) 0 0/55% 38% no-repeat,radial-gradient(closest-side,#f4f7fb 60%,rgba(255,255,255,0)) 40% 30%/60% 45% no-repeat,radial-gradient(closest-side,#fff 60%,rgba(255,255,255,0)) 10% 70%/65% 45% no-repeat,radial-gradient(closest-side,#eef3f9 60%,rgba(255,255,255,0)) 60% 100%/60% 45% no-repeat,#fff}
+.hero-clouds i:first-child{left:-6%}
+.hero-clouds i:last-child{right:-6%;transform:scaleX(-1)}
+#heroTitle .hw{display:inline-block;overflow:hidden;vertical-align:bottom;padding:0 .02em .1em;margin-bottom:-.1em}
+#heroTitle .hw>span{display:inline-block;position:relative}
+#heroTitle .hu::after{content:"";position:absolute;left:0;right:.25em;bottom:.02em;height:.09em;border-radius:9px;background:var(--gold);transform-origin:left;transform:scaleX(0)}
+.hero.intro-wait .hero-clouds{display:block}
+.hero.intro-wait .kicker,.hero.intro-wait #heroTitle .hw>span,.hero.intro-wait .hero-sub,.hero.intro-wait .hero-cta>*,.hero.intro-wait .hero-foot,.hero.intro-wait .scroll-cue{opacity:0}
+.hero.intro .hero-clouds{display:block}
+.hero.intro .hero-clouds i:first-child{animation:cloudL 1.8s .35s cubic-bezier(.6,0,.25,1) both}
+.hero.intro .hero-clouds i:last-child{animation:cloudR 1.8s .35s cubic-bezier(.6,0,.25,1) both}
+.hero.intro .hero-media{animation:heroIn 3s cubic-bezier(.2,.7,.2,1) both}
+.hero.intro .kicker{animation:heroUp .8s 1.1s both}
+.hero.intro #heroTitle .hw>span{animation:heroDrop .8s cubic-bezier(.2,1.4,.4,1) both;animation-delay:calc(1.2s + var(--i)*.08s)}
+.hero.intro #heroTitle .hu::after{animation:heroLine .7s 2s cubic-bezier(.6,0,.2,1) both}
+.hero.intro-done #heroTitle .hu::after{transform:none}
+.hero.intro .hero-sub{animation:heroUp .8s 1.9s both}
+.hero.intro .hero-cta>*{animation:heroUp .7s 2.1s both}
+.hero.intro .hero-cta>*:nth-child(2){animation-delay:2.22s}
+.hero.intro .hero-foot,.hero.intro .scroll-cue{animation:heroFade 1s 2.4s both}
+@keyframes cloudL{to{transform:translateX(-105%)}}
+@keyframes cloudR{from{transform:scaleX(-1)}to{transform:scaleX(-1) translateX(-105%)}}
+@keyframes heroIn{from{transform:scale(1.2);filter:brightness(.35)}to{transform:none;filter:none}}
+@keyframes heroUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@keyframes heroFade{from{opacity:0}to{opacity:1}}
+@keyframes heroDrop{from{opacity:0;transform:translateY(-60%) rotate(-4deg)}to{opacity:1;transform:none}}
+@keyframes heroLine{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+
+@media (prefers-reduced-motion:reduce){
+  .routes-bg .rt{animation:none}
+  .routes-bg .rt-plane{display:none}
+  .hero-clouds{display:none!important}
+  #heroTitle .hu::after{transform:none}
+  .ds-text>*,.ds-bar i{transition:none}
+}
