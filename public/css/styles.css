@@ -1001,3 +1001,16 @@ h1[tabindex="-1"]:focus,h1[tabindex="-1"]:focus-visible{outline:none}
   #heroTitle .hu::after{transform:none}
   .ds-text>*,.ds-bar i{transition:none}
 }
+
+/* Destinos da home: todos os cards do mesmo tamanho, sem um invadir o outro (inclusive o destaque no celular) */
+#destGridHome .tile,#destGridHome .tile.big{aspect-ratio:auto!important;height:100%;min-height:0}
+#destGridHome .tile-media img{object-position:center}
+@media (max-width:760px){
+  #destGridHome.mosaic{grid-auto-rows:200px}
+  #destGridHome .tile-body{padding-top:12px}
+}
+/* o botão escondido do card não deve ocupar espaço: o nome fica rente ao pé do card */
+#destGridHome .tile-cta{min-height:0;padding-top:0;padding-bottom:0;transition:max-height .3s ease,opacity .3s ease,margin .3s ease,padding .3s ease}
+@media (hover:hover) and (pointer:fine){#destGridHome .tile:hover .tile-cta{padding-top:10px;padding-bottom:10px;max-height:48px}}
+@media (hover:none){#destGridHome .tile-sum,#destGridHome .tile-cta{display:none}}
+@media (max-width:860px){.ds-zones{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}.ds-zones::-webkit-scrollbar{display:none}.ds-zone{flex:none}}
