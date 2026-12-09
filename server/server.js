@@ -22,7 +22,8 @@ const PORT = +(ENV.PORT || 3000);
 const PUBLIC = path.join(ROOT, "public");
 const DATA_DIR = path.resolve(ROOT, ENV.DATA_DIR || "data");
 const DB_FILE = path.join(DATA_DIR, "db.json");
-const UPLOADS = path.join(PUBLIC, "uploads");
+// Fotos enviadas pelo painel. Em hospedagem com disco persistente, aponte UPLOADS_DIR para o mesmo disco de DATA_DIR.
+const UPLOADS = ENV.UPLOADS_DIR ? path.resolve(ROOT, ENV.UPLOADS_DIR) : path.join(PUBLIC, "uploads");
 const SITE_URL = (ENV.SITE_URL || "").replace(/\/$/, "");
 const IS_PROD = ENV.NODE_ENV === "production";
 const RETENTION_DAYS = +(ENV.QUOTE_RETENTION_DAYS || 365);
@@ -218,8 +219,10 @@ function serveStatic(req, res, pathname) {
   let rel = decodeURIComponent(pathname);
   if (rel === "/" || rel === "") rel = "/index.html";
   if (rel === "/admin/") rel = "/admin/index.html";
-  const file = path.normalize(path.join(PUBLIC, rel));
-  if (!file.startsWith(PUBLIC + path.sep)) return send(res, 403, { erro: "Proibido" });
+  const inUploads = rel.startsWith("/uploads/");
+  const base = inUploads ? UPLOADS : PUBLIC;
+  const file = path.normalize(path.join(base, inUploads ? rel.slice("/uploads".length) : rel));
+  if (!file.startsWith(base + path.sep)) return send(res, 403, { erro: "Proibido" });
   fs.stat(file, (err, st) => {
     if (err || !st.isFile()) {
       // página de erro da marca (public/404.html); se faltar, um aviso simples
