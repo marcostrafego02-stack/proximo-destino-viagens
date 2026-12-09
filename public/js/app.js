@@ -778,7 +778,7 @@
       });
       var opts = '<option value="">Todas as regiões</option><option value="brasil">Todo o Brasil</option><option value="mundo">Todo o exterior</option>' + ZONES.map(function (z) { return '<option value="' + z[0] + '">' + esc(z[1]) + "</option>"; }).join("");
       return { title: "Destinos", html: heroPage("Destinos", "Os lugares que os brasileiros mais procuram, no Brasil e no mundo.", "praia-panorama", [["Destinos"]]) + destShowcase() +
-        '<section class="page-body light"><div class="wrap"><div class="row" style="align-items:center"><div class="field" style="flex:0 1 300px"><label for="pgZone">Região</label><select id="pgZone">' + opts + '</select></div></div><div class="filters" id="pgFilters" role="group" aria-label="Filtrar por categoria"></div><div id="pgGrid" aria-live="polite"></div><p class="img-note">' + esc(DATA.imageNote) + " Destinos sem foto mostram um espaço reservado até a agência incluir imagens reais.</p></div></section>" };
+        '<section class="page-body light"><div class="wrap"><div class="row" style="align-items:center"><div class="field" style="flex:0 1 300px"><label for="pgZone">Região</label><select id="pgZone">' + opts + '</select></div></div><div class="filters" id="pgFilters" role="group" aria-label="Filtrar por categoria"></div><div id="pgGrid" aria-live="polite"></div></div></section>' };
     },
     hospedagens: function () {
       setTimeout(function () {
@@ -852,7 +852,7 @@
       '<section class="page-body light"><div class="wrap detail"><div class="prose"><p class="loc note">' + esc(d.region + " · " + d.country) + " · " + (d.categories || []).map(function (c) { return CAT[c]; }).join(", ") + "</p><p class=\"lead-ink\">" + esc(d.description) + "</p>" +
       "<h2>Atrações</h2><ul class=\"list cols\">" + d.attractions.map(function (a) { return "<li>" + esc(a) + "</li>"; }).join("") + "</ul>" +
       "<h2>Informações úteis</h2><ul class=\"list\">" + (d.tips || []).map(function (a) { return "<li>" + esc(a) + "</li>"; }).join("") + (p && p.airports.length ? "<li>Aeroporto de referência: " + p.airports.map(function (a) { return esc(a.name) + " (" + a.iata + ")"; }).join(", ") + "</li>" : p && p.access ? "<li>" + esc(p.access) + "</li>" : "") + "</ul>" +
-      (imgs.length ? '<div class="gallery">' + imgs.map(function (i) { return "<figure>" + pic(i, "" + d.name, "(max-width:700px) 92vw, 380px") + "</figure>"; }).join("") + '</div><p class="img-note">' + esc(DATA.imageNote) + "</p>" : '<div class="gallery"><figure>' + pic("", "") + "</figure></div>") +
+      (imgs.length ? '<div class="gallery">' + imgs.map(function (i) { return "<figure>" + pic(i, "" + d.name, "(max-width:700px) 92vw, 380px") + "</figure>"; }).join("") + "</div>" : '<div class="gallery"><figure>' + pic("", "") + "</figure></div>") +
       (rel.length ? '<h2>Modelos de pacote</h2><div class="pk-list">' + rel.map(packCard).join("") + "</div>" : "") + "</div>" +
       '<aside class="side card"><h3>Viajar para ' + esc(d.name) + '</h3><p class="note">Receba uma cotação com passagens, hospedagem e passeios.</p><a class="btn btn-gold" href="#orcamento" data-prefill-dest="' + esc(d.placeId) + '">Solicitar orçamento</a><button type="button" class="btn btn-line" data-globe-dest="' + esc(d.placeId) + '">Ver no globo</button></aside></div></section>' };
   }
