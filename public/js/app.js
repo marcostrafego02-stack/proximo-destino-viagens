@@ -67,7 +67,7 @@
   var heroEl = $("#hero");
   (function heroWords() {
     var h = $("#heroTitle"); if (!h) return;
-    var words = h.textContent.trim().split(/\s+/);
+    var words = h.textContent.trim().split(/[ \t\n\r]+/); // espaço comum separa; o espaço fixo (&nbsp;) mantém "A gente" junto
     h.innerHTML = words.map(function (w, i) { return '<span class="hw"><span style="--i:' + i + '"' + (/^você/i.test(w) ? ' class="hu"' : "") + ">" + esc(w) + "</span></span>"; }).join(" ");
     if (heroEl) heroEl.classList.add(reduced ? "intro-done" : "intro-wait");
     setTimeout(playHeroIntro, 8000); // garantia: nunca deixa o hero escondido
@@ -777,7 +777,7 @@
         initShowcase();
       });
       var opts = '<option value="">Todas as regiões</option><option value="brasil">Todo o Brasil</option><option value="mundo">Todo o exterior</option>' + ZONES.map(function (z) { return '<option value="' + z[0] + '">' + esc(z[1]) + "</option>"; }).join("");
-      return { title: "Destinos", html: heroPage("Destinos", "Os lugares que os brasileiros mais procuram, no Brasil e no mundo.", "praia-panorama", [["Destinos"]]) + destShowcase() +
+      return { title: "Destinos", html: heroPage("Destinos", "Do Nordeste ao outro lado do mundo: escolha por onde começar.", "praia-panorama", [["Destinos"]]) + destShowcase() +
         '<section class="page-body light"><div class="wrap"><div class="row" style="align-items:center"><div class="field" style="flex:0 1 300px"><label for="pgZone">Região</label><select id="pgZone">' + opts + '</select></div></div><div class="filters" id="pgFilters" role="group" aria-label="Filtrar por categoria"></div><div id="pgGrid" aria-live="polite"></div></div></section>' };
     },
     hospedagens: function () {
