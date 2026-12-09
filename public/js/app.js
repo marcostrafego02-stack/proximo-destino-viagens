@@ -61,6 +61,23 @@
     return "";
   }
 
+  // ---------- entrada do hero: as nuvens se abrem e o título cai no lugar ----------
+  // Cada palavra do título ganha um <span> (o texto do h1 continua o mesmo para leitores de tela).
+  // A animação começa quando o preloader sai; com movimento reduzido, a página aparece pronta.
+  var heroEl = $("#hero");
+  (function heroWords() {
+    var h = $("#heroTitle"); if (!h) return;
+    var words = h.textContent.trim().split(/\s+/);
+    h.innerHTML = words.map(function (w, i) { return '<span class="hw"><span style="--i:' + i + '"' + (/^você/i.test(w) ? ' class="hu"' : "") + ">" + esc(w) + "</span></span>"; }).join(" ");
+    if (heroEl) heroEl.classList.add(reduced ? "intro-done" : "intro-wait");
+    setTimeout(playHeroIntro, 8000); // garantia: nunca deixa o hero escondido
+  })();
+  function playHeroIntro() {
+    if (!heroEl || !heroEl.classList.contains("intro-wait")) return;
+    heroEl.classList.remove("intro-wait"); heroEl.classList.add("intro");
+    setTimeout(function () { heroEl.classList.remove("intro"); heroEl.classList.add("intro-done"); }, 3300);
+  }
+
   // ---------- preloader ----------
   // Avião dourado com rastro (estático) e uma linha fina que se acende. O progresso segue o carregamento real
   // (imagem do hero, logo e fontes), suavizado no tempo para a linha não dar saltos.
@@ -74,6 +91,7 @@
       if (finished) return; finished = true; store("pd_intro", 1);
       var go = function () {
         pl.classList.add("done"); document.body.classList.remove("is-loading");
+        playHeroIntro();
         setTimeout(function () { pl.classList.add("gone"); pl.setAttribute("aria-hidden", "true"); }, 700);
       };
       if (fast || reduced) { pl.style.transition = "opacity .3s"; go(); return; }
@@ -585,28 +603,129 @@
     return { name: d.name, where: d.country === "Brasil" ? d.region + " · Brasil" : d.country, text: d.summary, slug: d.slug, placeId: d.placeId, img: w[1] };
   }).filter(Boolean);
   var win = window.PDWindow ? PDWindow.init({ band: $("#janela"), win: $("#win"), shade: $("#winShade"), full: $("#winFull"), fullImg: $("#winFullImg"), title: $("#winTitle"), fly: $("#fly"), stops: winStops }) : null;
-  // ---------- postais (substituem a janela do avião) ----------
-  (function postcards() {
-    var box = $("#postStack"), txt = $("#postText"); if (!box || !txt || !winStops.length) return;
-    var n = winStops.length, order = winStops.map(function (_, i) { return i; }), ROT = [-2, 5, -7, 9, -11];
-    box.innerHTML = winStops.map(function (st) {
-      return '<div class="post-card"><img src="img/' + esc(st.img) + '-sm.webp" srcset="img/' + esc(st.img) + '-sm.webp 760w, img/' + esc(st.img) + '-lg.webp 1600w" sizes="330px" alt="" loading="lazy" decoding="async"><span>' + esc(st.name) + "</span></div>";
+  // ---------- rotas pontilhadas com aviões (fundo dos postais e da vitrine) ----------
+  var PLANE_PATH = "M-14 0 L11 -2.4 Q16 0 11 2.4 Z M-2 -1.5 L-8 -13 L-4 -13 L6 -1.5 Z M-2 1.5 L-8 13 L-4 13 L6 1.5 Z M-12 -1.2 L-15 -6.5 L-12.5 -6.5 L-9 -1.2 Z M-12 1.2 L-15 6.5 L-12.5 6.5 L-9 1.2 Z";
+  var routesSeq = 0;
+  function routesBg(paths) {
+    var id = "rt" + (++routesSeq);
+    return '<div class="routes-bg" aria-hidden="true"><svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">' +
+      paths.map(function (p, i) { return '<path id="' + id + i + '" class="rt" d="' + p[0] + '"/>'; }).join("") +
+      paths.map(function (p) { return '<circle class="rt-stop" cx="' + p[1] + '" cy="' + p[2] + '" r="5"/>'; }).join("") +
+      (reduced ? "" : paths.map(function (p, i) { return '<path class="rt-plane" d="' + PLANE_PATH + '"><animateMotion dur="' + p[3] + 's" begin="-' + p[4] + 's" repeatCount="indefinite" rotate="auto"><mpath href="#' + id + i + '"/></animateMotion></path>'; }).join("")) +
+      "</svg></div>";
+  }
+  var ROUTES_POST = [["M-60 660 C 250 430, 520 720, 800 420 S 1120 120, 1280 170", 800, 420, 18, 0], ["M1260 610 C 980 720, 760 500, 540 560 S 160 330, -60 240", 540, 560, 22, 7], ["M110 -40 C 210 240, 470 120, 640 280 S 980 520, 1060 840", 640, 280, 20, 12]];
+  var ROUTES_SHOW = [["M-60 700 C 250 470, 520 760, 800 460 S 1120 160, 1280 210", 800, 460, 20, 0], ["M1260 120 C 980 60, 760 300, 540 220 S 160 80, -60 300", 540, 220, 24, 9]];
+
+  // Informações rápidas tiradas do próprio cadastro do destino (nada inventado)
+  function zoneName(d) { var z = zoneOf(d); var f = ZONES.filter(function (x) { return x[0] === z; })[0]; return f ? f[1] : d.country; }
+  function factsHtml(d) {
+    if (!d) return "";
+    var cats = (d.categories || []).slice(0, 2).map(function (c) { return CAT[c]; }).filter(Boolean).join(" e ");
+    var top = (d.attractions || [])[0];
+    return '<div class="facts">' + (cats ? "<div><small>Estilo</small><b>" + esc(cats) + "</b></div>" : "") + "<div><small>Região</small><b>" + esc(zoneName(d)) + "</b></div>" +
+      (top ? '<div class="wide"><small>Não perca</small><b>' + esc(top) + "</b></div>" : "") + "</div>";
+  }
+
+  // Pilha de postais reutilizável: vai direto ao postal escolhido, sem passar pelos do meio
+  function postStack(box, items, onShow) {
+    var ROT = [-2, 5, -7, 9, -11], order = items.map(function (_, i) { return i; }), busy = false;
+    box.innerHTML = items.map(function (st) {
+      return '<div class="post-card">' + (st.img ? '<img src="img/' + esc(st.img) + '-sm.webp" srcset="img/' + esc(st.img) + '-sm.webp 760w, img/' + esc(st.img) + '-lg.webp 1600w" sizes="330px" alt="" loading="lazy" decoding="async">' : pic("", "")) + "<span>" + esc(st.name) + "</span></div>";
     }).join("");
     var cards = [].slice.call(box.children);
     function lay() {
-      order.forEach(function (ci, pos) { var c = cards[ci]; c.style.zIndex = 10 - pos; c.style.transform = "translate(" + pos * 14 + "px," + pos * 6 + "px) rotate(" + ROT[pos % ROT.length] + "deg)"; c.style.opacity = pos > 3 ? 0 : 1; });
-      var st = winStops[order[0]];
-      txt.innerHTML = '<p class="post-n">' + String(order[0] + 1).padStart(2, "0") + " / " + String(n).padStart(2, "0") + "</p><p class=\"post-where\">" + esc(st.where) + "</p><h3>" + esc(st.name) + "</h3><p>" + esc(st.text) + "</p>" +
-        '<div class="post-act"><a class="btn btn-navy" href="#planejar" data-plan-dest="' + esc(st.placeId) + '">Quero ir pra lá</a><a class="post-more" href="#destino-' + esc(st.slug) + '">Conhecer destino →</a></div>';
+      order.forEach(function (ci, pos) { var c = cards[ci]; c.style.zIndex = 10 - Math.min(pos, 9); c.style.transform = "translate(" + Math.min(pos, 4) * 14 + "px," + Math.min(pos, 4) * 6 + "px) rotate(" + ROT[pos % ROT.length] + "deg)"; c.style.opacity = pos > 3 ? 0 : 1; c.style.visibility = pos > 4 ? "hidden" : ""; });
+      onShow(order[0]);
     }
-    function next() {
-      var top = cards[order[0]]; top.style.transform = "translate(420px,-40px) rotate(22deg)"; top.style.opacity = 0; txt.classList.add("sw");
-      setTimeout(function () { order.push(order.shift()); lay(); txt.classList.remove("sw"); }, reduced ? 0 : 450);
+    function goTo(i) {
+      if (busy || order[0] === i || i < 0 || i >= items.length) return;
+      var rotate = function () { while (order[0] !== i) order.push(order.shift()); lay(); };
+      if (reduced) { rotate(); return; }
+      busy = true;
+      var top = cards[order[0]]; top.style.transform = "translate(420px,-40px) rotate(22deg)"; top.style.opacity = 0;
+      onShow(-1);
+      setTimeout(function () { rotate(); busy = false; }, 450);
     }
+    function step(dir) { goTo(order[(dir > 0 ? 1 : order.length - 1) % order.length]); }
+    box.addEventListener("click", function () { step(1); });
+    box.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " " || e.key === "ArrowRight") { e.preventDefault(); step(1); }
+      else if (e.key === "ArrowLeft") { e.preventDefault(); step(-1); }
+    });
     lay();
-    box.addEventListener("click", next);
-    box.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); next(); } });
+    return { goTo: goTo, step: step, current: function () { return order[0]; } };
+  }
+
+  // ---------- postais da home: 5 destinos em destaque ----------
+  (function postcards() {
+    var box = $("#postStack"), txt = $("#postText"), extra = $("#postExtra"), band = $("#postais"); if (!box || !txt || !winStops.length) return;
+    if (band) band.insertAdjacentHTML("afterbegin", routesBg(ROUTES_POST));
+    var n = winStops.length;
+    if (extra) {
+      extra.innerHTML = '<div class="post-facts"></div><p class="post-pick-l">Os ' + n + ' destinos desta parada</p><div class="post-pick" role="group" aria-label="Escolher destino">' +
+        winStops.map(function (st, i) { return '<button type="button" class="pick" data-i="' + i + '" aria-pressed="false">' + esc(st.name) + "</button>"; }).join("") +
+        '</div><a class="post-all" href="#destinos">Ver todos os ' + C.destinations.length + ' destinos <span aria-hidden="true">→</span></a>';
+    }
+    var stack = postStack(box, winStops, function (i) {
+      if (i < 0) { txt.classList.add("sw"); return; }
+      var st = winStops[i];
+      txt.innerHTML = '<p class="post-n">' + String(i + 1).padStart(2, "0") + " / " + String(n).padStart(2, "0") + "</p><p class=\"post-where\">" + esc(st.where) + "</p><h3>" + esc(st.name) + "</h3><p>" + esc(st.text) + "</p>" +
+        '<div class="post-act"><a class="btn btn-navy" href="#planejar" data-plan-dest="' + esc(st.placeId) + '">Quero ir pra lá</a><a class="post-more" href="#destino-' + esc(st.slug) + '">Conhecer destino →</a></div>';
+      txt.classList.remove("sw");
+      if (extra) {
+        $(".post-facts", extra).innerHTML = factsHtml(destBySlug(st.slug));
+        $$(".pick", extra).forEach(function (b) { b.setAttribute("aria-pressed", +b.dataset.i === i); });
+      }
+    });
+    if (extra) extra.addEventListener("click", function (e) { var b = e.target.closest(".pick"); if (b) stack.goTo(+b.dataset.i); });
   })();
+
+  // ---------- vitrine da página Destinos: todos os destinos, um de cada vez ----------
+  function destShowcase() {
+    var all = C.destinations.map(function (d) {
+      return { d: d, name: d.name, img: (d.images || [])[0] || "", where: d.country === "Brasil" ? d.region + " · Brasil" : (d.region && d.region !== d.country ? d.region + " · " : "") + d.country, zone: zoneOf(d) };
+    });
+    var zones = ZONES.filter(function (z) { return all.some(function (x) { return x.zone === z[0]; }); });
+    return '<section class="dshow" id="dShow" aria-labelledby="dsTitle">' + routesBg(ROUTES_SHOW) + '<div class="wrap">' +
+      '<p class="post-kick">Destino por destino</p><h2 id="dsTitle">Escolha sua próxima parada</h2><p class="lead">Todos os ' + all.length + ' destinos que a gente atende, um de cada vez. Use as setas ou escolha pelo nome.</p>' +
+      '<div class="ds-zones" role="group" aria-label="Filtrar por região"><button type="button" class="ds-zone" data-z="" aria-pressed="true">Todas</button>' + zones.map(function (z) { return '<button type="button" class="ds-zone" data-z="' + z[0] + '" aria-pressed="false">' + esc(z[1]) + "</button>"; }).join("") + "</div>" +
+      '<div class="ds-grid"><div class="ds-text" id="dsText" aria-live="polite"></div><div class="ds-stage"><div class="post-stack ds-stack" id="dsStack" role="button" tabindex="0" aria-label="Ver o próximo destino"></div>' +
+      '<div class="ds-arrows"><button type="button" class="ds-arrow" data-d="-1" aria-label="Destino anterior">←</button><button type="button" class="ds-arrow" data-d="1" aria-label="Próximo destino">→</button></div></div></div>' +
+      '<div class="ds-picks" id="dsPicks" role="group" aria-label="Escolher destino"></div></div></section>';
+  }
+  function initShowcase() {
+    var sec = $("#dShow"); if (!sec) return;
+    var all = C.destinations.map(function (d) {
+      return { d: d, name: d.name, slug: d.slug, img: (d.images || [])[0] || "", where: d.country === "Brasil" ? d.region + " · Brasil" : (d.region && d.region !== d.country ? d.region + " · " : "") + d.country, zone: zoneOf(d) };
+    });
+    var txt = $("#dsText", sec), box = $("#dsStack", sec), picks = $("#dsPicks", sec), list = all, stack;
+    function build() {
+      picks.innerHTML = list.map(function (x, i) { return '<button type="button" class="ds-pick" data-i="' + i + '" aria-pressed="false">' + (x.img ? '<img src="img/' + esc(x.img) + '-sm.webp" alt="" loading="lazy" decoding="async">' : '<span class="ds-dot"></span>') + esc(x.name) + "</button>"; }).join("");
+      stack = postStack(box, list, function (i) {
+        if (i < 0) { txt.classList.add("sw"); return; }
+        var x = list[i], d = x.d;
+        txt.innerHTML = '<p class="ds-n">' + String(i + 1).padStart(2, "0") + " / " + String(list.length).padStart(2, "0") + '<span class="ds-bar"><i style="width:' + ((i + 1) / list.length * 100).toFixed(1) + '%"></i></span></p>' +
+          '<p class="post-where">' + esc(x.where) + "</p><h3>" + esc(x.name) + "</h3><p>" + esc(d.summary) + "</p>" +
+          '<div class="post-act"><a class="btn btn-navy" href="#planejar" data-plan-dest="' + esc(d.placeId) + '">Quero ir pra lá</a><a class="post-more" href="#destino-' + esc(d.slug) + '">Conhecer destino →</a></div>' + factsHtml(d);
+        txt.classList.remove("sw");
+        $$(".ds-pick", picks).forEach(function (b) { b.setAttribute("aria-pressed", +b.dataset.i === i); });
+        var a = picks.querySelector('[aria-pressed="true"]');
+        if (a) picks.scrollTo({ left: a.offsetLeft - picks.clientWidth / 2 + a.offsetWidth / 2, behavior: reduced ? "auto" : "smooth" });
+      });
+    }
+    var fresh = box.cloneNode(false); box.parentNode.replaceChild(fresh, box); box = fresh; // sem ouvintes duplicados
+    build();
+    picks.addEventListener("click", function (e) { var b = e.target.closest(".ds-pick"); if (b) stack.goTo(+b.dataset.i); });
+    $$(".ds-arrow", sec).forEach(function (b) { b.addEventListener("click", function () { stack.step(+b.dataset.d); }); });
+    $(".ds-zones", sec).addEventListener("click", function (e) {
+      var b = e.target.closest(".ds-zone"); if (!b) return;
+      $$(".ds-zone", sec).forEach(function (x) { x.setAttribute("aria-pressed", x === b); });
+      list = b.dataset.z ? all.filter(function (x) { return x.zone === b.dataset.z; }) : all;
+      var nb = box.cloneNode(false); box.parentNode.replaceChild(nb, box); box = nb;
+      build();
+    });
+  }
 
   // ---------- clique nos cards da home: a foto cresce e abre a página ----------
   document.addEventListener("click", function (e) {
@@ -655,9 +774,10 @@
         host.addEventListener("click", function (e) { var b = e.target.closest("[data-cat]"); if (!b) return; $$("[data-cat]", host).forEach(function (x) { x.setAttribute("aria-pressed", x === b); }); cat = b.dataset.cat; apply(); });
         zoneSel.addEventListener("change", apply);
         apply();
+        initShowcase();
       });
       var opts = '<option value="">Todas as regiões</option><option value="brasil">Todo o Brasil</option><option value="mundo">Todo o exterior</option>' + ZONES.map(function (z) { return '<option value="' + z[0] + '">' + esc(z[1]) + "</option>"; }).join("");
-      return { title: "Destinos", html: heroPage("Destinos", "Os lugares que os brasileiros mais procuram, no Brasil e no mundo.", "praia-panorama", [["Destinos"]]) +
+      return { title: "Destinos", html: heroPage("Destinos", "Os lugares que os brasileiros mais procuram, no Brasil e no mundo.", "praia-panorama", [["Destinos"]]) + destShowcase() +
         '<section class="page-body light"><div class="wrap"><div class="row" style="align-items:center"><div class="field" style="flex:0 1 300px"><label for="pgZone">Região</label><select id="pgZone">' + opts + '</select></div></div><div class="filters" id="pgFilters" role="group" aria-label="Filtrar por categoria"></div><div id="pgGrid" aria-live="polite"></div><p class="img-note">' + esc(DATA.imageNote) + " Destinos sem foto mostram um espaço reservado até a agência incluir imagens reais.</p></div></section>" };
     },
     hospedagens: function () {
