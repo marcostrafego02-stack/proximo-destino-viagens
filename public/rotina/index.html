@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Minha rotina 2x2</title>
-<meta name="claude:search" content="Checklist de rotina pessoal em escala 2x2, com dias de folga e de plantão, para quem está começando a fazer sites como renda extra. Cada dia lista tarefas que a pessoa marca como feitas, com barra de progresso e destaque para o dia de hoje. Parece um planner ou lista de tarefas diária, em preto, branco e verde-menta.">
+<meta name="claude:search" content="Checklist de rotina pessoal em escala 2x2, com dias de folga e de plantão, para quem está começando a fazer sites como renda extra e cuida de um Instagram. Cada dia lista tarefas, com um cronômetro e timer de foco no topo, que a pessoa marca como feitas, com barra de progresso e destaque para o dia de hoje. Parece um planner ou lista de tarefas diária, em preto, branco e verde-menta.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -35,11 +35,35 @@ button{font:inherit;color:inherit}
 </style>
 <header class="top"><div class="wrap">
   <h1>Minha rotina 2x2</h1>
-  <p>Sites para renda extra · marque o que for fazendo</p>
+  <p>Sites, Instagram e renda extra · marque o que for fazendo</p>
   <div class="prog"><div class="big" id="pct">0%</div><span id="cnt"></span></div>
   <div class="bar"><i id="fill"></i></div>
   <button class="jump" id="jump" type="button">Ir para hoje</button>
 </div></header>
+
+<style>
+.timer{position:sticky;top:0;z-index:5;background:#0b0b0b;color:#f4f4f4;padding:12px 16px}
+.timer .wrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.clock{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;font-size:34px;font-variant-numeric:tabular-nums;line-height:1;margin-right:auto}
+.clock small{display:block;font:500 12px Inter,sans-serif;color:#a3a3a3;margin-top:4px}
+.timer.over .clock{color:var(--mint)}
+.tb{min-height:44px;padding:0 16px;border-radius:99px;border:2px solid #f4f4f4;background:none;color:#f4f4f4;font-weight:600;cursor:pointer}
+.tb.main{background:var(--mint);border-color:var(--mint);color:#0b0b0b}
+.presets{display:flex;gap:8px;flex-wrap:wrap;width:100%}
+.presets button{min-height:36px;padding:0 12px;border-radius:99px;border:1px solid #444;background:#1a1a1a;color:#f4f4f4;font-size:14px;cursor:pointer}
+.presets button[aria-pressed=true]{background:#f4f4f4;color:#0b0b0b;border-color:#f4f4f4}
+</style>
+<section class="timer" id="timer" aria-label="Cronômetro"><div class="wrap">
+  <div class="clock"><span id="clk">00:00</span><small id="clkMode">Cronômetro</small></div>
+  <button class="tb main" id="tStart" type="button">Iniciar</button>
+  <button class="tb" id="tReset" type="button">Zerar</button>
+  <div class="presets" id="presets">
+    <button type="button" data-m="0" aria-pressed="true">Livre</button>
+    <button type="button" data-m="15" aria-pressed="false">15 min</button>
+    <button type="button" data-m="25" aria-pressed="false">25 min</button>
+    <button type="button" data-m="50" aria-pressed="false">50 min</button>
+  </div>
+</div></section>
 
 <style>
 main{padding:8px 16px 40px}
@@ -117,6 +141,11 @@ const GEN=[
  ['Descansar']
 ];
 
+// Instagram: vai no fim de cada dia (mantém as marcações já salvas)
+const INSTA_ESP={0:'Instagram: revisar o perfil (bio, foto, link)',1:'Instagram: planejar os posts do ciclo'};
+const INSTA=['Instagram: criar e agendar os posts do ciclo','Instagram: postar e responder comentários e mensagens','Instagram: 10 min de stories e respostas (se der)','Instagram: 10 min de stories e respostas (se der)'];
+const LIVRE=[13,20];
+
 let done={};
 try{done=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){done={}}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}};
@@ -127,7 +156,7 @@ const idxToday=Math.round((today-START)/864e5);
 const days=[];
 for(let d=0;d<DAYS;d++){
   const dt=new Date(2026,11,12+d), pos=d%4, cyc=Math.floor(d/4);
-  days.push({d,dt,pos,cyc,work:pos>1,tasks:ESP[d]||GEN[pos]});
+  days.push({d,dt,pos,cyc,work:pos>1,tasks:LIVRE.includes(d)?ESP[d]:[...(ESP[d]||GEN[pos]),INSTA_ESP[d]||INSTA[pos]]});
 }
 
 let html='';
@@ -174,6 +203,50 @@ document.getElementById('no').addEventListener('click',()=>ask.classList.remove(
 document.getElementById('yes').addEventListener('click',()=>{done={};save();refresh();ask.classList.remove('on');});
 
 refresh();
+
+// ---- Cronômetro ----
+const TKEY='rotina2x2-timer';
+let T={m:0,start:null,acc:0};
+try{T=Object.assign(T,JSON.parse(localStorage.getItem(TKEY))||{})}catch(e){}
+const tsave=()=>{try{localStorage.setItem(TKEY,JSON.stringify(T))}catch(e){}};
+const clk=document.getElementById('clk'), mode=document.getElementById('clkMode');
+const bStart=document.getElementById('tStart'), timer=document.getElementById('timer');
+let actx=null;
+const fmt=ms=>{const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),r=s%60,p=n=>String(n).padStart(2,'0');return (h?h+':'+p(m):p(m))+':'+p(r)};
+const elapsed=()=>T.acc+(T.start?Date.now()-T.start:0);
+function beep(){
+  if(!actx)return;
+  try{[0,0.35,0.7].forEach(t=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;o.connect(g);g.connect(actx.destination);g.gain.setValueAtTime(0.25,actx.currentTime+t);g.gain.exponentialRampToValueAtTime(0.001,actx.currentTime+t+0.3);o.start(actx.currentTime+t);o.stop(actx.currentTime+t+0.3);})}catch(e){}
+}
+function tick(){
+  const e=elapsed(), total=T.m*60000;
+  let over=false;
+  if(T.m){
+    const left=Math.max(0,total-e);
+    clk.textContent=fmt(left+999>total?total:left+999);
+    if(left===0){over=true; if(T.start){T.acc=total;T.start=null;tsave();beep();}}
+    mode.textContent=over?'Tempo acabou! Faça uma pausa':(T.start?'Foco: '+T.m+' min':'Timer de '+T.m+' min');
+  }else{
+    clk.textContent=fmt(e);
+    mode.textContent=T.start?'Cronômetro rodando':'Cronômetro';
+  }
+  timer.classList.toggle('over',over);
+  bStart.textContent=T.start?'Pausar':(e>0&&!over?'Continuar':'Iniciar');
+  document.querySelectorAll('#presets button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.m===T.m)));
+}
+bStart.addEventListener('click',()=>{
+  try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume&&actx.resume()}catch(e){}
+  if(T.start){T.acc=elapsed();T.start=null;}
+  else{ if(T.m&&elapsed()>=T.m*60000)T.acc=0; T.start=Date.now(); }
+  tsave();tick();
+});
+document.getElementById('tReset').addEventListener('click',()=>{T.start=null;T.acc=0;tsave();tick();});
+document.getElementById('presets').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b)return;
+  T={m:+b.dataset.m,start:null,acc:0};tsave();tick();
+});
+const tInt=setInterval(tick,250);
+tick();
 }
 </script>
 </body>
