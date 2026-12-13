@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Minha rotina 2x2</title>
+<meta name="claude:search" content="Checklist de rotina pessoal em escala 2x2, com dias de folga e de plantão, para quem está começando a fazer sites como renda extra e cuida de um Instagram. Cada dia lista tarefas, com um cronômetro e timer de foco no topo, que a pessoa marca como feitas, com barra de progresso e destaque para o dia de hoje. Parece um planner ou lista de tarefas diária, em preto, branco e verde-menta.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b0b0b);--ink:light-dark(#0b0b0b,#f4f4f4);--mute:light-dark(#5c5c5c,#a3a3a3);--line:light-dark(#e6e6e6,#262626);--mint:#b8f5d0;--mintInk:light-dark(#0b0b0b,#b8f5d0);--card:light-dark(#f6f6f6,#161616);--work:light-dark(#ececec,#1f1f1f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;line-height:1.05;margin:0}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #2bb673;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--mint);color:#0b0b0b;padding:28px 18px 22px}
+.wrap{max-width:680px;margin:0 auto}
+.top h1{font-size:clamp(32px,8vw,48px)}
+.top p{margin:6px 0 18px;font-size:15px;color:#1f3a2a}
+.prog{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.big{font-size:44px}
+.prog span{font-size:15px;color:#1f3a2a}
+.bar{height:10px;background:rgba(0,0,0,.12);border-radius:99px;margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#0b0b0b;border-radius:99px;transition:width .3s}
+.jump{margin-top:16px;display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:99px;border:2px solid #0b0b0b;background:#0b0b0b;color:#fff;font-weight:600;cursor:pointer}
+</style>
+<header class="top"><div class="wrap">
+  <h1>Minha rotina 2x2</h1>
+  <p>Sites, Instagram e renda extra · marque o que for fazendo</p>
+  <div class="prog"><div class="big" id="pct">0%</div><span id="cnt"></span></div>
+  <div class="bar"><i id="fill"></i></div>
+  <button class="jump" id="jump" type="button">Ir para hoje</button>
+</div></header>
+
+<style>
+.timer{position:sticky;top:0;z-index:5;background:#0b0b0b;color:#f4f4f4;padding:12px 16px}
+.timer .wrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.clock{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;font-size:34px;font-variant-numeric:tabular-nums;line-height:1;margin-right:auto}
+.clock small{display:block;font:500 12px Inter,sans-serif;color:#a3a3a3;margin-top:4px}
+.timer.over .clock{color:var(--mint)}
+.tb{min-height:44px;padding:0 16px;border-radius:99px;border:2px solid #f4f4f4;background:none;color:#f4f4f4;font-weight:600;cursor:pointer}
+.tb.main{background:var(--mint);border-color:var(--mint);color:#0b0b0b}
+.presets{display:flex;gap:8px;flex-wrap:wrap;width:100%}
+.presets button{min-height:36px;padding:0 12px;border-radius:99px;border:1px solid #444;background:#1a1a1a;color:#f4f4f4;font-size:14px;cursor:pointer}
+.presets button[aria-pressed=true]{background:#f4f4f4;color:#0b0b0b;border-color:#f4f4f4}
+</style>
+<section class="timer" id="timer" aria-label="Cronômetro"><div class="wrap">
+  <div class="clock"><span id="clk">00:00</span><small id="clkMode">Cronômetro</small></div>
+  <button class="tb main" id="tStart" type="button">Iniciar</button>
+  <button class="tb" id="tReset" type="button">Zerar</button>
+  <div class="presets" id="presets">
+    <button type="button" data-m="0" aria-pressed="true">Livre</button>
+    <button type="button" data-m="15" aria-pressed="false">15 min</button>
+    <button type="button" data-m="25" aria-pressed="false">25 min</button>
+    <button type="button" data-m="50" aria-pressed="false">50 min</button>
+  </div>
+</div></section>
+
+<style>
+main{padding:8px 16px 40px}
+.cyc{font-size:14px;font-weight:700;color:var(--mute);margin:28px 0 10px}
+.day{border-radius:16px;background:var(--card);padding:14px 16px;margin-bottom:10px;border:2px solid transparent}
+.day.work{background:var(--work)}
+.day.today{border-color:#2bb673}
+.day.done .dh h2{text-decoration:line-through;text-decoration-thickness:2px}
+.dh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.dh h2{font-size:20px}
+.tag{font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px;background:var(--mint);color:#0b0b0b}
+.work .tag{background:light-dark(#d4d4d4,#333);color:var(--ink)}
+.now{font-size:13px;font-weight:700;color:light-dark(#137a47,#7be0a8)}
+.note{font-size:14px;color:var(--mute);margin:4px 0 0}
+ul{list-style:none;margin:8px 0 0;padding:0}
+li label{display:flex;gap:12px;align-items:flex-start;padding:9px 0;cursor:pointer;min-height:44px}
+li+li label{border-top:1px solid var(--line)}
+input[type=checkbox]{appearance:none;flex:none;width:26px;height:26px;border:2px solid var(--ink);border-radius:8px;margin:0;display:grid;place-items:center;cursor:pointer;background:var(--bg)}
+input[type=checkbox]:checked{background:#0b0b0b;border-color:#0b0b0b}
+input[type=checkbox]:checked::after{content:"";width:7px;height:13px;border:solid var(--mint);border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg)}
+input:checked+span{color:var(--mute);text-decoration:line-through}
+li span{padding-top:1px}
+.rules{margin-top:30px;padding:18px;border-radius:16px;background:#0b0b0b;color:#f4f4f4}
+.rules h2{font-size:22px;color:var(--mint);margin-bottom:8px}
+.rules p{margin:6px 0}
+.reset{margin-top:22px;background:none;border:0;color:var(--mute);text-decoration:underline;min-height:44px;cursor:pointer;padding:0}
+.ask{display:none;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.ask.on{display:flex}
+.ask button{min-height:44px;padding:0 16px;border-radius:99px;border:2px solid var(--ink);background:none;cursor:pointer;font-weight:600}
+.ask .yes{background:var(--ink);color:var(--bg)}
+</style>
+<main class="wrap">
+  <div id="list"></div>
+
+  <section class="rules">
+    <h2>Regras</h2>
+    <p><b>Uma tarefa por sessão.</b> Terminou, aí parte pra próxima.</p>
+    <p>Na 1ª folga, <b>o sono vem primeiro</b>.</p>
+    <p>Plantão é descanso: no máximo 20 minutos de coisa leve.</p>
+  </section>
+
+  <button class="reset" id="reset" type="button">Desmarcar tudo</button>
+  <div class="ask" id="ask"><span>Desmarcar todas as tarefas?</span><button class="yes" id="yes" type="button">Sim, desmarcar</button><button id="no" type="button">Cancelar</button></div>
+</main>
+
+<script>
+{
+const START=new Date(2026,11,12), DAYS=51, KEY='rotina2x2-v1';
+const WD=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const NOMES=['Organizar','Criar o exemplo','Buscar clientes'];
+
+// tarefas específicas por dia (índice a partir de 12/dez)
+const ESP={
+ 0:['Listar os 5 sites: nome, onde está, link e se está no ar','Escolher os 2 ou 3 melhores'],
+ 1:['Escolher o tipo de cliente (barbearia, salão, clínica...)','Escrever a oferta: o que o site inclui e o preço','15 min: planejar a próxima folga'],
+ 2:['Descansar','Opcional: anotar 5 negócios sem site no Google Maps'],
+ 3:['Descansar','Opcional: confirmar as regras do meu trabalho sobre atividade extra'],
+ 4:['Começar o site de exemplo pro tipo de cliente escolhido'],
+ 5:['Terminar o site de exemplo','Publicar e testar no celular','15 min: planejar a próxima folga'],
+ 6:['Descansar','Opcional: pedir pra IA explicar uma parte do código'],
+ 7:['Descansar'],
+ 8:['Montar lista com 20 contatos (conhecidos e negócios do Maps)','Escrever a mensagem padrão de apresentação'],
+ 9:['Mandar as primeiras 10 mensagens','Responder quem retornar','15 min: planejar a próxima folga'],
+ 10:['Descansar','Responder quem chamar'],
+ 11:['Descansar','Responder quem chamar'],
+ 12:['Responder retornos (leve, é véspera de Natal)'],
+ 13:['Natal: dia livre, sem culpa'],
+ 20:['Ano Novo: dia livre, sem culpa']
+};
+const GEN=[
+ ['Produzir: site de cliente ou melhorar o exemplo'],
+ ['Prospectar: mandar mensagens e responder retornos','15 min: planejar o próximo ciclo'],
+ ['Descansar'],
+ ['Descansar']
+];
+
+// Instagram: vai no fim de cada dia (mantém as marcações já salvas)
+const INSTA_ESP={0:'Instagram: revisar o perfil (bio, foto, link)',1:'Instagram: planejar os posts do ciclo'};
+const INSTA=['Instagram: criar e agendar os posts do ciclo','Instagram: postar e responder comentários e mensagens','Instagram: 10 min de stories e respostas (se der)','Instagram: 10 min de stories e respostas (se der)'];
+const LIVRE=[13,20];
+
+let done={};
+try{done=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){done={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}};
+
+const t=new Date(), today=new Date(t.getFullYear(),t.getMonth(),t.getDate());
+const idxToday=Math.round((today-START)/864e5);
+
+const days=[];
+for(let d=0;d<DAYS;d++){
+  const dt=new Date(2026,11,12+d), pos=d%4, cyc=Math.floor(d/4);
+  days.push({d,dt,pos,cyc,work:pos>1,tasks:LIVRE.includes(d)?ESP[d]:[...(ESP[d]||GEN[pos]),INSTA_ESP[d]||INSTA[pos]]});
+}
+
+let html='';
+days.forEach(x=>{
+  if(x.pos===0){
+    html+=`<h3 class="cyc">Ciclo ${x.cyc+1}${NOMES[x.cyc]?' · '+NOMES[x.cyc]:''}</h3>`;
+  }
+  const label=x.work?'Plantão':(x.pos===0?'1ª folga':'2ª folga');
+  html+=`<article class="day${x.work?' work':''}${x.d===idxToday?' today':''}" id="d${x.d}" data-d="${x.d}">
+    <div class="dh"><h2>${WD[x.dt.getDay()]} ${x.dt.getDate()} ${MES[x.dt.getMonth()]}</h2><span class="tag">${label}</span>${x.d===idxToday?'<span class="now">Hoje</span>':''}</div>
+    <ul>${x.tasks.map((s,i)=>`<li><label><input type="checkbox" data-k="${x.d}-${i}"><span>${s}</span></label></li>`).join('')}</ul>
+  </article>`;
+});
+const list=document.getElementById('list');
+list.innerHTML=html;
+
+function refresh(){
+  const boxes=[...list.querySelectorAll('input')];
+  let n=0;
+  boxes.forEach(b=>{b.checked=!!done[b.dataset.k];if(b.checked)n++;});
+  list.querySelectorAll('.day').forEach(a=>{
+    const bs=[...a.querySelectorAll('input')];
+    a.classList.toggle('done',bs.every(b=>b.checked));
+  });
+  const p=Math.round(n/boxes.length*100);
+  document.getElementById('pct').textContent=p+'%';
+  document.getElementById('cnt').textContent=`${n} de ${boxes.length} tarefas feitas`;
+  document.getElementById('fill').style.width=p+'%';
+}
+list.addEventListener('change',e=>{
+  const k=e.target.dataset.k; if(!k)return;
+  if(e.target.checked)done[k]=Date.now(); else delete done[k];
+  save(); refresh();
+});
+
+const target=()=>document.getElementById('d'+Math.min(Math.max(idxToday,0),DAYS-1));
+const jump=document.getElementById('jump');
+if(idxToday<0)jump.textContent='Ver o primeiro dia';
+jump.addEventListener('click',()=>target().scrollIntoView({behavior:'smooth',block:'start'}));
+
+const ask=document.getElementById('ask');
+document.getElementById('reset').addEventListener('click',()=>ask.classList.add('on'));
+document.getElementById('no').addEventListener('click',()=>ask.classList.remove('on'));
+document.getElementById('yes').addEventListener('click',()=>{done={};save();refresh();ask.classList.remove('on');});
+
+refresh();
+
+// ---- Cronômetro ----
+const TKEY='rotina2x2-timer';
+let T={m:0,start:null,acc:0};
+try{T=Object.assign(T,JSON.parse(localStorage.getItem(TKEY))||{})}catch(e){}
+const tsave=()=>{try{localStorage.setItem(TKEY,JSON.stringify(T))}catch(e){}};
+const clk=document.getElementById('clk'), mode=document.getElementById('clkMode');
+const bStart=document.getElementById('tStart'), timer=document.getElementById('timer');
+let actx=null;
+const fmt=ms=>{const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),r=s%60,p=n=>String(n).padStart(2,'0');return (h?h+':'+p(m):p(m))+':'+p(r)};
+const elapsed=()=>T.acc+(T.start?Date.now()-T.start:0);
+function beep(){
+  if(!actx)return;
+  try{[0,0.35,0.7].forEach(t=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;o.connect(g);g.connect(actx.destination);g.gain.setValueAtTime(0.25,actx.currentTime+t);g.gain.exponentialRampToValueAtTime(0.001,actx.currentTime+t+0.3);o.start(actx.currentTime+t);o.stop(actx.currentTime+t+0.3);})}catch(e){}
+}
+function tick(){
+  const e=elapsed(), total=T.m*60000;
+  let over=false;
+  if(T.m){
+    const left=Math.max(0,total-e);
+    clk.textContent=fmt(left+999>total?total:left+999);
+    if(left===0){over=true; if(T.start){T.acc=total;T.start=null;tsave();beep();}}
+    mode.textContent=over?'Tempo acabou! Faça uma pausa':(T.start?'Foco: '+T.m+' min':'Timer de '+T.m+' min');
+  }else{
+    clk.textContent=fmt(e);
+    mode.textContent=T.start?'Cronômetro rodando':'Cronômetro';
+  }
+  timer.classList.toggle('over',over);
+  bStart.textContent=T.start?'Pausar':(e>0&&!over?'Continuar':'Iniciar');
+  document.querySelectorAll('#presets button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.m===T.m)));
+}
+bStart.addEventListener('click',()=>{
+  try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume&&actx.resume()}catch(e){}
+  if(T.start){T.acc=elapsed();T.start=null;}
+  else{ if(T.m&&elapsed()>=T.m*60000)T.acc=0; T.start=Date.now(); }
+  tsave();tick();
+});
+document.getElementById('tReset').addEventListener('click',()=>{T.start=null;T.acc=0;tsave();tick();});
+document.getElementById('presets').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b)return;
+  T={m:+b.dataset.m,start:null,acc:0};tsave();tick();
+});
+const tInt=setInterval(tick,250);
+tick();
+}
+</script>
+</body>
+</html>
